@@ -228,15 +228,41 @@ class CashRegisterTransaction(models.Model):
         "state",
     )
     def _compute_balance(self):
+        for transaction in self.filtered(lambda item: not item.register_id):
+            transaction.balance = 0.0
         for register in self.mapped("register_id"):
-            transactions = self.search(
-                [("register_id", "=", register.id)], order="date, id"
+            posted = self.search(
+                [
+                    ("register_id", "=", register.id),
+                    ("state", "=", "posted"),
+                ],
+                order="date, id",
             )
             running_balance = register.opening_balance
-            for transaction in transactions:
-                if transaction.state == "posted":
-                    running_balance += transaction.debit - transaction.credit
-                transaction.balance = running_balance
+            posted_balances = {}
+            for transaction in posted:
+                running_balance += transaction.debit - transaction.credit
+                posted_balances[transaction.id] = running_balance
+
+            for transaction in self.filtered(
+                lambda item: item.register_id == register
+            ):
+                if isinstance(transaction.id, int) and transaction.id in posted_balances:
+                    transaction.balance = posted_balances[transaction.id]
+                    continue
+                balance = register.opening_balance
+                for posted_transaction in posted:
+                    if not transaction.date or posted_transaction.date > transaction.date:
+                        break
+                    if (
+                        posted_transaction.date < transaction.date
+                        or not isinstance(transaction.id, int)
+                        or posted_transaction.id <= transaction.id
+                    ):
+                        balance += (
+                            posted_transaction.debit - posted_transaction.credit
+                        )
+                transaction.balance = balance
 
     @api.constrains("debit", "credit", "currency_id")
     def _check_amounts(self):
