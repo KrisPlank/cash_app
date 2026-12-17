@@ -290,7 +290,9 @@ class CashRegisterTransaction(models.Model):
 
     def write(self, vals):
         if {"state", "move_id"}.intersection(vals):
-            raise UserError(_("Use the Post action to change a transaction's accounting state."))
+            raise UserError(
+                _("Use the Post or Reset to Draft action to change a transaction's accounting state.")
+            )
         protected_fields = {
             "register_id",
             "date",
@@ -305,9 +307,46 @@ class CashRegisterTransaction(models.Model):
             raise UserError(_("Posted transactions cannot be edited."))
         return super().write(vals)
 
+    def _check_not_in_reconciled_statement(self):
+        reconciled_lines = self.mapped("statement_line_ids").filtered(
+            lambda line: line.statement_id.state == "reconciled"
+        )
+        if reconciled_lines:
+            raise UserError(
+                _("Transactions in a reconciled statement cannot be reset or deleted.")
+            )
+
+    def _remove_linked_accounting_moves(self):
+        for transaction in self:
+            move = transaction.move_id
+            if not move:
+                continue
+            if move.state == "posted":
+                move.line_ids.remove_move_reconcile()
+                move.button_draft()
+            move.unlink()
+
+    def action_reset_to_draft(self):
+        if any(transaction.state != "posted" for transaction in self):
+            raise UserError(_("Only posted transactions can be reset to draft."))
+        self._check_not_in_reconciled_statement()
+        self.mapped("statement_line_ids").unlink()
+        self._remove_linked_accounting_moves()
+        for transaction in self:
+            super(CashRegisterTransaction, transaction).write(
+                {"move_id": False, "state": "draft"}
+            )
+        return True
+
+    def action_delete_transaction(self):
+        self.ensure_one()
+        self.unlink()
+        return {"type": "ir.actions.act_window_close"}
+
     def unlink(self):
-        if any(transaction.state == "posted" for transaction in self):
-            raise UserError(_("Posted transactions cannot be deleted."))
+        self._check_not_in_reconciled_statement()
+        self.mapped("statement_line_ids").unlink()
+        self._remove_linked_accounting_moves()
         return super().unlink()
 
     def action_post(self):

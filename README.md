@@ -14,10 +14,15 @@ The app label is **Cash**, and its launcher/menu icon is
 The Cash dashboard is the module's opening screen. Use **Create Register
 From Journal** to choose an existing bank or cash journal. Register transactions
 are posted as balanced journal entries; the register's Debit and Credit amounts
-are movements in the bank account. Statement reconciliation is app-only: it
-tracks selected posted transactions against a statement ending balance but does
-not create Odoo-native bank statement or reconciliation records. Configure the
-register's opening balance before posting transactions or creating its first
-statement reconciliation. The register balance includes transactions entered
-through this app; it does not automatically include unrelated journal entries
-created elsewhere in Odoo.
+are movements in the bank account. A posted transaction can be reset to draft
+or deleted; either action removes its generated journal entry and any Odoo
+reconciliation links on that entry. This may reopen linked invoices or payments,
+and Odoo accounting lock dates can prevent the operation. Transactions included
+in a reconciled Cash statement cannot be reset or deleted.
+
+Statement reconciliation is app-only: it tracks selected posted transactions
+against a statement ending balance but does not create Odoo-native bank statement
+or reconciliation records. Configure the register's opening balance before
+posting transactions or creating its first statement reconciliation. The
+register balance includes transactions entered through this app; it does not
+automatically include unrelated journal entries created elsewhere in Odoo.

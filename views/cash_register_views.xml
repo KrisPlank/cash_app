@@ -89,6 +89,14 @@
                 <header>
                     <button name="action_post" type="object" string="Post"
                             class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft" class="btn-secondary"
+                            confirm="This removes the generated journal entry and its Odoo reconciliation links. Linked invoices or payments may become unreconciled. Continue?"
+                            invisible="state != 'posted'"/>
+                    <button name="action_delete_transaction" type="object"
+                            string="Delete" class="btn-secondary"
+                            confirm="This permanently deletes the transaction, its generated journal entry, and its Odoo reconciliation links. Linked invoices or payments may become unreconciled. Continue? This is blocked for transactions in reconciled Cash statements."
+                            invisible="state != 'posted'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
                 </header>
                 <sheet>
