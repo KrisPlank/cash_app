@@ -200,7 +200,6 @@ class CashRegisterTransaction(models.Model):
         string="Account",
         required=True,
         check_company=True,
-        domain="[('deprecated', '=', False)]",
     )
     debit = fields.Monetary(currency_field="currency_id", default=0.0)
     credit = fields.Monetary(currency_field="currency_id", default=0.0)
