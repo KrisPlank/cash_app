@@ -1,0 +1,210 @@
+<odoo>
+    <record id="view_cash_register_list" model="ir.ui.view">
+        <field name="name">cash.register.list</field>
+        <field name="model">cash.register</field>
+        <field name="arch" type="xml">
+            <list string="Cash Registers" create="0">
+                <field name="name"/>
+                <field name="journal_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id"/>
+                <field name="balance"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_cash_register_form" model="ir.ui.view">
+        <field name="name">cash.register.form</field>
+        <field name="model">cash.register</field>
+        <field name="arch" type="xml">
+            <form string="Cash Register">
+                <header>
+                    <button name="action_new_statement" type="object"
+                            string="Reconcile Statement" class="btn-primary"/>
+                    <button name="action_open_transactions" type="object"
+                            string="Transactions"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="journal_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id"/>
+                        </group>
+                        <group>
+                            <field name="opening_balance"/>
+                            <field name="balance"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Transactions">
+                            <field name="transaction_ids">
+                                <list create="0" delete="0">
+                                    <field name="date"/>
+                                    <field name="description"/>
+                                    <field name="account_id"/>
+                                    <field name="debit"/>
+                                    <field name="credit"/>
+                                    <field name="balance"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Statements">
+                            <field name="statement_ids" create="0" delete="0">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="statement_date"/>
+                                    <field name="ending_balance"/>
+                                    <field name="amount_remaining"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_cash_register_transaction_list" model="ir.ui.view">
+        <field name="name">cash.register.transaction.list</field>
+        <field name="model">cash.register.transaction</field>
+        <field name="arch" type="xml">
+            <list string="Transactions" create="1" default_order="date, id">
+                <field name="date"/>
+                <field name="description"/>
+                <field name="account_id"/>
+                <field name="debit"/>
+                <field name="credit"/>
+                <field name="balance"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_cash_register_transaction_form" model="ir.ui.view">
+        <field name="name">cash.register.transaction.form</field>
+        <field name="model">cash.register.transaction</field>
+        <field name="arch" type="xml">
+            <form string="Cash Register Transaction">
+                <header>
+                    <button name="action_post" type="object" string="Post"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="register_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="description" readonly="state != 'draft'"/>
+                            <field name="account_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="debit" readonly="state != 'draft'"/>
+                            <field name="credit" readonly="state != 'draft'"/>
+                            <field name="balance" readonly="1"/>
+                            <field name="move_id" readonly="1" invisible="not move_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_cash_register_journal_list" model="ir.ui.view">
+        <field name="name">account.journal.cash.register.list</field>
+        <field name="model">account.journal</field>
+        <field name="arch" type="xml">
+            <list string="Choose a Bank or Cash Journal" create="0" delete="0">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id"/>
+                <button name="action_open_cash_register" type="object"
+                        string="Open / Create Register" class="btn-primary"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_cash_registers" model="ir.actions.act_window">
+        <field name="name">Cash Registers</field>
+        <field name="res_model">cash.register</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cash_register_transactions" model="ir.actions.act_window">
+        <field name="name">Transactions</field>
+        <field name="res_model">cash.register.transaction</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cash_register_statements" model="ir.actions.act_window">
+        <field name="name">Statement Reconciliations</field>
+        <field name="res_model">cash.register.statement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cash_register_journals" model="ir.actions.act_window">
+        <field name="name">Create Register From Journal</field>
+        <field name="res_model">account.journal</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cash_register_journal_list"/>
+        <field name="domain">[('type', 'in', ['bank', 'cash'])]</field>
+    </record>
+    <record id="view_cash_register_statement_list" model="ir.ui.view">
+        <field name="name">cash.register.statement.list</field>
+        <field name="model">cash.register.statement</field>
+        <field name="arch" type="xml">
+            <list string="Statement Reconciliations">
+                <field name="name"/>
+                <field name="register_id"/>
+                <field name="statement_date"/>
+                <field name="ending_balance"/>
+                <field name="amount_remaining"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_cash_register_statement_form" model="ir.ui.view">
+        <field name="name">cash.register.statement.form</field>
+        <field name="model">cash.register.statement</field>
+        <field name="arch" type="xml">
+            <form string="Statement Reconciliation">
+                <header>
+                    <button name="action_load_transactions" type="object"
+                            string="Load Transactions" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reconcile" type="object"
+                            string="Reconcile" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,reconciled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="register_id" readonly="state != 'draft'"/>
+                            <field name="statement_date" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="opening_balance" readonly="state != 'draft'"/>
+                            <field name="ending_balance" readonly="state != 'draft'"/>
+                            <field name="amount_remaining"/>
+                        </group>
+                    </group>
+                    <separator string="Select the transactions on this bank statement"/>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list create="0" delete="0">
+                            <field name="selected" string="Reconcile" widget="boolean_toggle"/>
+                            <field name="date"/>
+                            <field name="description"/>
+                            <field name="account_id"/>
+                            <field name="debit"/>
+                            <field name="credit"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

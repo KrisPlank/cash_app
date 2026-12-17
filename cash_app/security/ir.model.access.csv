@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cash_register_user,cash.register user,model_cash_register,account.group_account_user,1,1,1,1
+access_cash_register_transaction_user,cash.register.transaction user,model_cash_register_transaction,account.group_account_user,1,1,1,1
+access_cash_register_statement_user,cash.register.statement user,model_cash_register_statement,account.group_account_user,1,1,1,1
+access_cash_register_statement_line_user,cash.register.statement.line user,model_cash_register_statement_line,account.group_account_user,1,1,1,1
+access_cash_app_dashboard_user,cash.app.dashboard user,model_cash_app_dashboard,account.group_account_user,1,0,0,0

@@ -1,0 +1,47 @@
+<odoo>
+    <record id="view_cash_app_dashboard_form" model="ir.ui.view">
+        <field name="name">cash.app.dashboard.form</field>
+        <field name="model">cash.app.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Cash" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Cash</h1>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h3>Create Register From Journal</h3>
+                                    <p>Choose an existing bank or cash journal to create or open its register.</p>
+                                    <button name="action_open_journals" type="object"
+                                            string="Choose Journal" class="btn-primary"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h3>Cash Registers</h3>
+                                    <p>View register balances, enter transactions, and reconcile statements.</p>
+                                    <button name="action_open_registers" type="object"
+                                            string="Open Registers" class="btn-secondary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="cash_app_dashboard_record" model="cash.app.dashboard">
+        <field name="name">Cash</field>
+    </record>
+    <record id="action_cash_app_dashboard" model="ir.actions.act_window">
+        <field name="name">Cash</field>
+        <field name="res_model">cash.app.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cash_app_dashboard_form"/>
+        <field name="res_id" ref="cash_app_dashboard_record"/>
+    </record>
+</odoo>
