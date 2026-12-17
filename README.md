@@ -4,12 +4,12 @@ Custom Odoo 19 app for managing personal finances.
 
 ## Cash module
 
-The installable addon is in [`cash_app/`](./cash_app). Add the repository root to
-Odoo's `addons_path`, update the Apps list, and install **Cash**. It depends
-on Odoo's `account` module and uses its existing bank/cash journals, liquidity
-accounts, company currencies, and chart of accounts.
+This repository root is the installable addon directory. Add its parent
+directory to Odoo's `addons_path`, update the Apps list, and install **Cash**.
+It depends on Odoo's `account` module and uses its existing bank/cash journals,
+liquidity accounts, company currencies, and chart of accounts.
 The app label is **Cash**, and its launcher/menu icon is
-[`icon.png`](./cash_app/static/description/icon.png).
+[`icon.png`](./static/description/icon.png).
 
 The Cash dashboard is the module's opening screen. Use **Create Register
 From Journal** to choose an existing bank or cash journal. Register transactions
