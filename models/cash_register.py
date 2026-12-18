@@ -359,6 +359,7 @@ class CashRegisterTransaction(models.Model):
         return super().unlink()
 
     def action_post(self):
+        register_ids = self.mapped("register_id").ids
         for transaction in self:
             if transaction.state != "draft":
                 continue
@@ -418,7 +419,34 @@ class CashRegisterTransaction(models.Model):
             super(CashRegisterTransaction, transaction).write(
                 {"move_id": move.id, "state": "posted"}
             )
-        return True
+        context = {}
+        if len(register_ids) == 1:
+            context["default_register_id"] = register_ids[0]
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Transactions"),
+            "res_model": "cash.register.transaction",
+            "view_mode": "list,form",
+            "domain": [("register_id", "in", register_ids)],
+            "context": context,
+            "target": "current",
+        }
+
+    def action_post_and_new(self):
+        self.ensure_one()
+        register_id = self.register_id.id
+        self.action_post()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("New Transaction"),
+            "res_model": "cash.register.transaction",
+            "view_mode": "form",
+            "view_id": self.env.ref(
+                "cash_app.view_cash_register_transaction_form"
+            ).id,
+            "target": "current",
+            "context": {"default_register_id": register_id},
+        }
 
 
 class CashRegisterStatement(models.Model):

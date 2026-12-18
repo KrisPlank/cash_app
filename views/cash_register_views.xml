@@ -89,6 +89,9 @@
                 <header>
                     <button name="action_post" type="object" string="Post"
                             class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_post_and_new" type="object"
+                            string="Post and New" class="btn-secondary"
+                            invisible="state != 'draft'"/>
                     <button name="action_reset_to_draft" type="object"
                             string="Reset to Draft" class="btn-secondary"
                             confirm="This removes the generated journal entry and its Odoo reconciliation links. Linked invoices or payments may become unreconciled. Continue?"
