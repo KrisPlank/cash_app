@@ -48,7 +48,7 @@
                                     <field name="debit" string="Deposit"/>
                                     <field name="credit" string="Withdrawal"/>
                                     <field name="balance"/>
-                                    <field name="is_reconciled" string="R" widget="boolean" readonly="1"/>
+                                    <field name="is_reconciled" string="R" widget="boolean" readonly="1" width="40px"/>
                                 </list>
                             </field>
                         </page>
@@ -79,7 +79,7 @@
                 <field name="debit" string="Deposit"/>
                 <field name="credit" string="Withdrawal"/>
                 <field name="balance"/>
-                <field name="is_reconciled" string="R" widget="boolean" readonly="1"/>
+                <field name="is_reconciled" string="R" widget="boolean" readonly="1" width="40px"/>
             </list>
         </field>
     </record>
