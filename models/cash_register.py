@@ -184,7 +184,7 @@ class CashRegister(models.Model):
                 posted.mapped(lambda transaction: transaction.debit - transaction.credit)
             )
 
-    @api.depends("id")
+    @api.depends_context("uid")
     def _compute_transaction_filter_defaults(self):
         for register in self:
             register.transaction_search = False
