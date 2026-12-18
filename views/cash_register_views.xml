@@ -45,8 +45,8 @@
                                     <field name="date"/>
                                     <field name="description"/>
                                     <field name="account_id"/>
-                                    <field name="debit"/>
-                                    <field name="credit"/>
+                                    <field name="debit" string="Deposit"/>
+                                    <field name="credit" string="Withdrawal"/>
                                     <field name="balance"/>
                                 </list>
                             </field>
@@ -75,8 +75,8 @@
                 <field name="date"/>
                 <field name="description"/>
                 <field name="account_id"/>
-                <field name="debit"/>
-                <field name="credit"/>
+                <field name="debit" string="Deposit"/>
+                <field name="credit" string="Withdrawal"/>
                 <field name="balance"/>
             </list>
         </field>
@@ -109,8 +109,8 @@
                         </group>
                         <group>
                             <field name="currency_id" invisible="1"/>
-                            <field name="debit" readonly="state != 'draft'"/>
-                            <field name="credit" readonly="state != 'draft'"/>
+                            <field name="debit" string="Deposit" readonly="state != 'draft'"/>
+                            <field name="credit" string="Withdrawal" readonly="state != 'draft'"/>
                             <field name="balance" readonly="1"/>
                             <field name="move_id" readonly="1" invisible="not move_id"/>
                         </group>
@@ -207,8 +207,8 @@
                             <field name="date"/>
                             <field name="description"/>
                             <field name="account_id"/>
-                            <field name="debit"/>
-                            <field name="credit"/>
+                            <field name="debit" string="Deposit"/>
+                            <field name="credit" string="Withdrawal"/>
                         </list>
                     </field>
                 </sheet>
