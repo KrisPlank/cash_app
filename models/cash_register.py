@@ -429,7 +429,7 @@ class CashRegisterTransaction(models.Model):
             "view_mode": "list,form",
             "domain": [("register_id", "in", register_ids)],
             "context": context,
-            "target": "current",
+            "target": "main",
         }
 
     def action_post_and_new(self):
@@ -444,7 +444,7 @@ class CashRegisterTransaction(models.Model):
             "view_id": self.env.ref(
                 "cash_app.view_cash_register_transaction_form"
             ).id,
-            "target": "current",
+            "target": "main",
             "context": {"default_register_id": register_id},
         }
 
