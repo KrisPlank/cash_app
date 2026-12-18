@@ -206,6 +206,9 @@ class CashRegisterTransaction(models.Model):
     balance = fields.Monetary(
         compute="_compute_balance", currency_field="currency_id"
     )
+    is_reconciled = fields.Boolean(
+        string="R", compute="_compute_is_reconciled", store=True
+    )
     state = fields.Selection(
         [("draft", "Draft"), ("posted", "Posted")],
         required=True,
@@ -218,6 +221,14 @@ class CashRegisterTransaction(models.Model):
     statement_line_ids = fields.One2many(
         "cash.register.statement.line", "transaction_id", string="Statement Matches"
     )
+
+    @api.depends("statement_line_ids.statement_id.state")
+    def _compute_is_reconciled(self):
+        for transaction in self:
+            transaction.is_reconciled = any(
+                line.statement_id.state == "reconciled"
+                for line in transaction.statement_line_ids
+            )
 
     @api.depends(
         "register_id",
