@@ -18,6 +18,8 @@
         <field name="arch" type="xml">
             <form string="Cash Register">
                 <header>
+                    <button name="action_open_transactions" type="object"
+                            string="Transactions"/>
                     <button name="action_new_statement" type="object"
                             string="Reconcile Statement" class="btn-primary"/>
                     <button name="action_new_transaction" type="object"
@@ -38,44 +40,7 @@
                             <field name="balance"/>
                         </group>
                     </group>
-                    <group>
-                        <field name="transaction_search"
-                               string="Search all transaction fields"
-                               placeholder="Search transactions..."/>
-                    </group>
-                    <group string="Filter by field" col="4">
-                        <field name="transaction_filter_date"/>
-                        <field name="transaction_filter_description"/>
-                        <field name="transaction_filter_account_id"/>
-                        <field name="transaction_filter_deposit"
-                               placeholder="Enter an amount"/>
-                        <field name="transaction_filter_withdrawal"
-                               placeholder="Enter an amount"/>
-                        <field name="transaction_filter_balance"
-                               placeholder="Enter an amount"/>
-                        <field name="transaction_filter_reconciled"/>
-                        <field name="transaction_filter_state"/>
-                    </group>
                     <notebook>
-                        <page string="Transactions">
-                            <field name="filtered_transaction_ids"
-                                   class="o_cash_transaction_scroll" readonly="0">
-                                <list create="0" delete="0">
-                                    <field name="date"/>
-                                    <field name="description"/>
-                                    <field name="account_id"/>
-                                    <field name="debit" string="Deposit"/>
-                                    <field name="credit" string="Withdrawal"/>
-                                    <field name="balance"/>
-                                    <field name="is_reconciled" string="R" widget="boolean" readonly="1" width="40px"/>
-                                    <field name="state" string="Status" widget="badge"
-                                           decoration-info="state == 'draft'"
-                                           decoration-success="state == 'posted'"
-                                           class="o_cash_transaction_status"
-                                           readonly="1"/>
-                                </list>
-                            </field>
-                        </page>
                         <page string="Statements">
                             <field name="statement_ids" create="0" delete="0">
                                 <list>
@@ -90,6 +55,65 @@
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+    <record id="view_cash_register_transaction_list" model="ir.ui.view">
+        <field name="name">cash.register.transaction.list</field>
+        <field name="model">cash.register.transaction</field>
+        <field name="arch" type="xml">
+            <list string="Transactions" create="0" delete="0">
+                <field name="date"/>
+                <field name="description"/>
+                <field name="register_id"/>
+                <field name="account_id"/>
+                <field name="debit" string="Deposit"/>
+                <field name="credit" string="Withdrawal"/>
+                <field name="balance"/>
+                <field name="is_reconciled" string="R" widget="boolean"
+                       readonly="1" width="40px"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'posted'"
+                       class="o_cash_transaction_status" readonly="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_cash_register_transaction_search" model="ir.ui.view">
+        <field name="name">cash.register.transaction.search</field>
+        <field name="model">cash.register.transaction</field>
+        <field name="arch" type="xml">
+            <search string="Transactions">
+                <field name="date"/>
+                <field name="description"/>
+                <field name="register_id"/>
+                <field name="account_id"/>
+                <field name="debit" string="Deposit"/>
+                <field name="credit" string="Withdrawal"/>
+                <field name="balance"/>
+                <field name="is_reconciled" string="R"/>
+                <field name="state" string="Status"/>
+                <separator/>
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="posted" string="Posted"
+                        domain="[('state', '=', 'posted')]"/>
+                <filter name="reconciled" string="Reconciled"
+                        domain="[('is_reconciled', '=', True)]"/>
+                <filter name="not_reconciled" string="Not Reconciled"
+                        domain="[('is_reconciled', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_date" string="Date (Month)"
+                            context="{'group_by': 'date:month'}"/>
+                    <filter name="group_by_register" string="Register"
+                            context="{'group_by': 'register_id'}"/>
+                    <filter name="group_by_account" string="Account"
+                            context="{'group_by': 'account_id'}"/>
+                    <filter name="group_by_reconciled" string="R"
+                            context="{'group_by': 'is_reconciled'}"/>
+                    <filter name="group_by_status" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
         </field>
     </record>
     <record id="view_cash_register_transaction_form" model="ir.ui.view">
@@ -158,6 +182,14 @@
         <field name="name">Statement Reconciliations</field>
         <field name="res_model">cash.register.statement</field>
         <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cash_register_transactions" model="ir.actions.act_window">
+        <field name="name">Transactions</field>
+        <field name="res_model">cash.register.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_cash_register_transaction_list"/>
+        <field name="search_view_id" ref="view_cash_register_transaction_search"/>
+        <field name="context">{'cash_transaction_list': True}</field>
     </record>
     <record id="action_cash_register_journals" model="ir.actions.act_window">
         <field name="name">Create Register From Journal</field>

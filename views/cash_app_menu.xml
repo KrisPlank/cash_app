@@ -6,6 +6,9 @@
     <menuitem id="menu_cash_app_registers" name="Cash Registers"
               parent="menu_cash_app_root" action="action_cash_registers"
               sequence="10" groups="account.group_account_user"/>
+    <menuitem id="menu_cash_app_transactions" name="Transactions"
+              parent="menu_cash_app_root" action="action_cash_register_transactions"
+              sequence="15" groups="account.group_account_user"/>
     <menuitem id="menu_cash_app_journals" name="Create Register From Journal"
               parent="menu_cash_app_root" action="action_cash_register_journals"
               sequence="20" groups="account.group_account_user"/>

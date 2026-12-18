@@ -80,65 +80,6 @@ class CashRegister(models.Model):
     transaction_ids = fields.One2many(
         "cash.register.transaction", "register_id", string="Transactions"
     )
-    filtered_transaction_ids = fields.One2many(
-        "cash.register.transaction",
-        "register_id",
-        compute="_compute_filtered_transactions",
-        string="Filtered Transactions",
-    )
-    transaction_search = fields.Char(
-        string="Search all transaction fields",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_date = fields.Date(
-        string="Date",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_description = fields.Char(
-        string="Description",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_account_id = fields.Many2one(
-        "account.account",
-        string="Account",
-        check_company=True,
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_deposit = fields.Char(
-        string="Deposit",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_withdrawal = fields.Char(
-        string="Withdrawal",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_balance = fields.Char(
-        string="Balance",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_reconciled = fields.Selection(
-        [
-            ("all", "All"),
-            ("reconciled", "Reconciled"),
-            ("unreconciled", "Not Reconciled"),
-        ],
-        string="R",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
-    transaction_filter_state = fields.Selection(
-        [("all", "All"), ("draft", "Draft"), ("posted", "Posted")],
-        string="Status",
-        compute="_compute_transaction_filter_defaults",
-        inverse="_inverse_transaction_filter_defaults",
-    )
     statement_ids = fields.One2many(
         "cash.register.statement", "register_id", string="Statements"
     )
@@ -184,161 +125,6 @@ class CashRegister(models.Model):
                 posted.mapped(lambda transaction: transaction.debit - transaction.credit)
             )
 
-    @api.depends_context("uid")
-    def _compute_transaction_filter_defaults(self):
-        for register in self:
-            register.transaction_search = False
-            register.transaction_filter_date = False
-            register.transaction_filter_description = False
-            register.transaction_filter_account_id = False
-            register.transaction_filter_deposit = False
-            register.transaction_filter_withdrawal = False
-            register.transaction_filter_balance = False
-            register.transaction_filter_reconciled = "all"
-            register.transaction_filter_state = "all"
-
-    def _inverse_transaction_filter_defaults(self):
-        return None
-
-    @api.depends(
-        "opening_balance",
-        "transaction_search",
-        "transaction_filter_date",
-        "transaction_filter_description",
-        "transaction_filter_account_id",
-        "transaction_filter_deposit",
-        "transaction_filter_withdrawal",
-        "transaction_filter_balance",
-        "transaction_filter_reconciled",
-        "transaction_filter_state",
-        "transaction_ids",
-        "transaction_ids.date",
-        "transaction_ids.description",
-        "transaction_ids.account_id",
-        "transaction_ids.account_id.name",
-        "transaction_ids.account_id.code",
-        "transaction_ids.debit",
-        "transaction_ids.credit",
-        "transaction_ids.state",
-        "transaction_ids.is_reconciled",
-    )
-    def _compute_filtered_transactions(self):
-        transaction_model = self.env["cash.register.transaction"]
-        for register in self:
-            transactions = transaction_model.search(
-                [("register_id", "=", register.id)], order="date, id"
-            )
-            running_balance = register.opening_balance
-            visible_ids = []
-            query = (register.transaction_search or "").strip().casefold()
-            description_filter = (
-                register.transaction_filter_description or ""
-            ).strip().casefold()
-            account_filter = register.transaction_filter_account_id
-            deposit_filter = (
-                register.transaction_filter_deposit or ""
-            ).strip().casefold()
-            withdrawal_filter = (
-                register.transaction_filter_withdrawal or ""
-            ).strip().casefold()
-            balance_filter = (
-                register.transaction_filter_balance or ""
-            ).strip().casefold()
-
-            def amount_search_values(amount):
-                rounded = register.currency_id.round(amount)
-                return {
-                    str(rounded),
-                    f"{rounded:.{register.currency_id.decimal_places}f}",
-                    f"{rounded:g}",
-                }
-
-            for transaction in transactions:
-                if transaction.state == "posted":
-                    running_balance += transaction.debit - transaction.credit
-                balance = running_balance
-                account_name = transaction.account_id.display_name or ""
-                account_code = transaction.account_id.code or ""
-                reconciled_text = (
-                    _("Reconciled") if transaction.is_reconciled else _("Not Reconciled")
-                )
-                state_text = (
-                    _("Draft") if transaction.state == "draft" else _("Posted")
-                )
-                amount_values = (
-                    transaction.debit,
-                    transaction.credit,
-                    balance,
-                )
-
-                if query:
-                    searchable_values = [
-                        fields.Date.to_string(transaction.date) or "",
-                        transaction.description or "",
-                        account_name,
-                        account_code,
-                        state_text,
-                        transaction.state,
-                        reconciled_text,
-                        "reconciled"
-                        if transaction.is_reconciled
-                        else "unreconciled",
-                        "true" if transaction.is_reconciled else "false",
-                        "R" if transaction.is_reconciled else "",
-                        " ".join(
-                            value
-                            for amount in amount_values
-                            for value in amount_search_values(amount)
-                        ),
-                    ]
-                    if query not in " ".join(searchable_values).casefold():
-                        continue
-
-                if (
-                    register.transaction_filter_date
-                    and transaction.date != register.transaction_filter_date
-                ):
-                    continue
-                if description_filter and description_filter not in (
-                    transaction.description or ""
-                ).casefold():
-                    continue
-                if account_filter and transaction.account_id != account_filter:
-                    continue
-                if deposit_filter and not any(
-                    deposit_filter in value.casefold()
-                    for value in amount_search_values(transaction.debit)
-                ):
-                    continue
-                if withdrawal_filter and not any(
-                    withdrawal_filter in value.casefold()
-                    for value in amount_search_values(transaction.credit)
-                ):
-                    continue
-                if balance_filter and not any(
-                    balance_filter in value.casefold()
-                    for value in amount_search_values(balance)
-                ):
-                    continue
-                if (
-                    register.transaction_filter_reconciled == "reconciled"
-                    and not transaction.is_reconciled
-                ):
-                    continue
-                if (
-                    register.transaction_filter_reconciled == "unreconciled"
-                    and transaction.is_reconciled
-                ):
-                    continue
-                if (
-                    register.transaction_filter_state
-                    not in (False, "all", transaction.state)
-                ):
-                    continue
-                visible_ids.append(transaction.id)
-
-            register.filtered_transaction_ids = transaction_model.browse(visible_ids)
-
     @api.constrains("journal_id")
     def _check_journal(self):
         for register in self:
@@ -376,6 +162,17 @@ class CashRegister(models.Model):
             "target": "new",
             "context": {"default_register_id": self.id},
         }
+
+    def action_open_transactions(self):
+        self.ensure_one()
+        action = self.env.ref("cash_app.action_cash_register_transactions").read()[0]
+        action["domain"] = [("register_id", "=", self.id)]
+        action["context"] = {
+            "default_register_id": self.id,
+            "cash_transaction_list": True,
+            "cash_transaction_register_id": self.id,
+        }
+        return action
 
     def action_new_statement(self):
         self.ensure_one()
@@ -421,7 +218,9 @@ class CashRegisterTransaction(models.Model):
     debit = fields.Monetary(currency_field="currency_id", default=0.0)
     credit = fields.Monetary(currency_field="currency_id", default=0.0)
     balance = fields.Monetary(
-        compute="_compute_balance", currency_field="currency_id"
+        compute="_compute_balance",
+        search="_search_balance",
+        currency_field="currency_id",
     )
     is_reconciled = fields.Boolean(
         string="R", compute="_compute_is_reconciled", store=True
@@ -491,6 +290,50 @@ class CashRegisterTransaction(models.Model):
                             posted_transaction.debit - posted_transaction.credit
                         )
                 transaction.balance = balance
+
+    @api.model
+    def _search_balance(self, operator, value):
+        if operator == "=?":
+            if value is False or value is None:
+                return []
+            operator = "="
+
+        supported_operators = {"=", "!=", ">", ">=", "<", "<=", "in", "not in"}
+        if operator not in supported_operators:
+            raise NotImplementedError(
+                _("Balance search does not support the '%s' operator.") % operator
+            )
+
+        values = value if operator in {"in", "not in"} else [value]
+        matched_ids = []
+        register_id = self.env.context.get("cash_transaction_register_id")
+        domain = [("register_id", "=", register_id)] if register_id else []
+        for transaction in self.search(domain):
+            comparisons = [
+                transaction.currency_id.compare_amounts(
+                    transaction.balance, amount
+                )
+                for amount in values
+            ]
+            if operator == "=":
+                matches = comparisons[0] == 0
+            elif operator == "!=":
+                matches = comparisons[0] != 0
+            elif operator == ">":
+                matches = comparisons[0] > 0
+            elif operator == ">=":
+                matches = comparisons[0] >= 0
+            elif operator == "<":
+                matches = comparisons[0] < 0
+            elif operator == "<=":
+                matches = comparisons[0] <= 0
+            elif operator == "in":
+                matches = 0 in comparisons
+            else:
+                matches = 0 not in comparisons
+            if matches:
+                matched_ids.append(transaction.id)
+        return [("id", "in", matched_ids)]
 
     @api.constrains("debit", "credit", "currency_id")
     def _check_amounts(self):
@@ -564,13 +407,25 @@ class CashRegisterTransaction(models.Model):
             super(CashRegisterTransaction, transaction).write(
                 {"move_id": False, "state": "draft"}
             )
+        if self.env.context.get("cash_transaction_list"):
+            return self._action_return_to_transaction_list()
         return True
+
+    def _action_return_to_transaction_list(self):
+        action = self.env.ref("cash_app.action_cash_register_transactions").read()[0]
+        register_id = self.env.context.get("cash_transaction_register_id")
+        if register_id:
+            action["domain"] = [("register_id", "=", register_id)]
+        action["target"] = "main"
+        return action
 
     def action_delete_transaction(self):
         self.ensure_one()
         register_id = self.register_id.id
         register_name = self.register_id.display_name
         self.unlink()
+        if self.env.context.get("cash_transaction_list"):
+            return self._action_return_to_transaction_list()
         return {
             "type": "ir.actions.act_window",
             "name": register_name,
@@ -668,6 +523,8 @@ class CashRegisterTransaction(models.Model):
                 {"move_id": move.id, "state": "posted"}
             )
         register = self[:1].register_id
+        if self.env.context.get("cash_transaction_list"):
+            return self._action_return_to_transaction_list()
         return {
             "type": "ir.actions.act_window",
             "name": register.display_name,
@@ -682,6 +539,13 @@ class CashRegisterTransaction(models.Model):
         self.ensure_one()
         register_id = self.register_id.id
         self.action_post()
+        context = {"default_register_id": register_id}
+        if self.env.context.get("cash_transaction_list"):
+            context["cash_transaction_list"] = True
+            if self.env.context.get("cash_transaction_register_id"):
+                context["cash_transaction_register_id"] = self.env.context[
+                    "cash_transaction_register_id"
+                ]
         return {
             "type": "ir.actions.act_window",
             "name": _("New Transaction"),
@@ -691,7 +555,7 @@ class CashRegisterTransaction(models.Model):
                 "cash_app.view_cash_register_transaction_form"
             ).id,
             "target": "new",
-            "context": {"default_register_id": register_id},
+            "context": context,
         }
 
 
