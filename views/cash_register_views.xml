@@ -101,7 +101,7 @@
                         domain="[('is_reconciled', '=', True)]"/>
                 <filter name="not_reconciled" string="Not Reconciled"
                         domain="[('is_reconciled', '=', False)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_by_date" string="Date (Month)"
                             context="{'group_by': 'date:month'}"/>
                     <filter name="group_by_register" string="Register"
