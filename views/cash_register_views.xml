@@ -20,8 +20,8 @@
                 <header>
                     <button name="action_new_statement" type="object"
                             string="Reconcile Statement" class="btn-primary"/>
-                    <button name="action_open_transactions" type="object"
-                            string="Transactions"/>
+                    <button name="action_new_transaction" type="object"
+                            string="New Transaction"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -66,21 +66,6 @@
                     </notebook>
                 </sheet>
             </form>
-        </field>
-    </record>
-    <record id="view_cash_register_transaction_list" model="ir.ui.view">
-        <field name="name">cash.register.transaction.list</field>
-        <field name="model">cash.register.transaction</field>
-        <field name="arch" type="xml">
-            <list string="Transactions" create="1" default_order="date, id">
-                <field name="date"/>
-                <field name="description"/>
-                <field name="account_id"/>
-                <field name="debit" string="Deposit"/>
-                <field name="credit" string="Withdrawal"/>
-                <field name="balance"/>
-                <field name="is_reconciled" string="R" widget="boolean" readonly="1" width="40px"/>
-            </list>
         </field>
     </record>
     <record id="view_cash_register_transaction_form" model="ir.ui.view">
@@ -142,11 +127,6 @@
     <record id="action_cash_registers" model="ir.actions.act_window">
         <field name="name">Cash Registers</field>
         <field name="res_model">cash.register</field>
-        <field name="view_mode">list,form</field>
-    </record>
-    <record id="action_cash_register_transactions" model="ir.actions.act_window">
-        <field name="name">Transactions</field>
-        <field name="res_model">cash.register.transaction</field>
         <field name="view_mode">list,form</field>
     </record>
     <record id="action_cash_register_statements" model="ir.actions.act_window">

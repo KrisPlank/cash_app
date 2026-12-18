@@ -13,9 +13,11 @@ The app label is **Cash**, and its launcher/menu icon is
 
 The Cash dashboard is the module's opening screen. Use **Create Register
 From Journal** to choose an existing bank or cash journal. Register transactions
-are posted as balanced journal entries; the register's Debit and Credit amounts
-are movements in the bank account. A posted transaction can be reset to draft
-or deleted; either action removes its generated journal entry and any Odoo
+are managed from the register's transaction table. **New Transaction** opens a
+form dialog; posting returns to the register. Transactions are posted as
+balanced journal entries; Deposit and Withdrawal amounts are movements in the
+bank account. A posted transaction can be reset to draft or deleted; either
+action removes its generated journal entry and any Odoo
 reconciliation links on that entry. This may reopen linked invoices or payments,
 and Odoo accounting lock dates can prevent the operation. Transactions included
 in a reconciled Cash statement cannot be reset or deleted.

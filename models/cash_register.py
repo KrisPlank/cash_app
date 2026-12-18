@@ -149,14 +149,17 @@ class CashRegister(models.Model):
             )
         return super().write(vals)
 
-    def action_open_transactions(self):
+    def action_new_transaction(self):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Transactions"),
+            "name": _("New Transaction"),
             "res_model": "cash.register.transaction",
-            "view_mode": "list,form",
-            "domain": [("register_id", "=", self.id)],
+            "view_mode": "form",
+            "view_id": self.env.ref(
+                "cash_app.view_cash_register_transaction_form"
+            ).id,
+            "target": "new",
             "context": {"default_register_id": self.id},
         }
 
@@ -371,6 +374,8 @@ class CashRegisterTransaction(models.Model):
 
     def action_post(self):
         register_ids = self.mapped("register_id").ids
+        if len(register_ids) != 1:
+            raise UserError(_("Post transactions for one register at a time."))
         for transaction in self:
             if transaction.state != "draft":
                 continue
@@ -430,16 +435,14 @@ class CashRegisterTransaction(models.Model):
             super(CashRegisterTransaction, transaction).write(
                 {"move_id": move.id, "state": "posted"}
             )
-        context = {}
-        if len(register_ids) == 1:
-            context["default_register_id"] = register_ids[0]
+        register = self[:1].register_id
         return {
             "type": "ir.actions.act_window",
-            "name": _("Transactions"),
-            "res_model": "cash.register.transaction",
-            "view_mode": "list,form",
-            "domain": [("register_id", "in", register_ids)],
-            "context": context,
+            "name": register.display_name,
+            "res_model": "cash.register",
+            "view_mode": "form",
+            "view_id": self.env.ref("cash_app.view_cash_register_form").id,
+            "res_id": register.id,
             "target": "main",
         }
 
@@ -455,7 +458,7 @@ class CashRegisterTransaction(models.Model):
             "view_id": self.env.ref(
                 "cash_app.view_cash_register_transaction_form"
             ).id,
-            "target": "main",
+            "target": "new",
             "context": {"default_register_id": register_id},
         }
 
