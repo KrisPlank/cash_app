@@ -11,13 +11,17 @@ liquidity accounts, company currencies, and chart of accounts.
 The app label is **Cash**, and its launcher/menu icon is
 [`icon.png`](./static/description/icon.png).
 
-The Cash dashboard is the module's opening screen. Use **Create Register
-From Journal** to choose an existing bank or cash journal. The **Transactions**
-table remains visible on each register. **Search Transactions** opens that
-register's transactions in a separate list with Odoo's standard search bar,
-filters, and Group By controls; the **Transactions** menu opens transactions
-across all registers. **New Transaction** opens a form dialog; posting returns
-to the register. Transactions are posted as
+The Cash dashboard is the module's opening screen. It has a **Create Register**
+card for choosing an existing bank or cash journal, plus one card per register
+with its balance and a six-week income/expense chart. Each chart shows posted
+transactions by Monday-starting week, with net cash flow calculated as income
+minus expenses. Use **Open Register** to go directly to a register.
+
+The register's **Transactions** table remains visible. **Search Transactions**
+opens that register's transactions in a separate list with Odoo's standard
+search bar, filters, and Group By controls; the **Transactions** menu opens
+transactions across all registers. **New Transaction** opens a form dialog;
+posting returns to the register. Transactions are posted as
 balanced journal entries; Deposit and Withdrawal amounts are movements in the
 bank account. The Description field suggests descriptions from recent posted
 transactions across the same company. Draft descriptions are not added to

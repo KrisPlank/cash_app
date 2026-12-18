@@ -1,0 +1,102 @@
+<templates xml:space="preserve">
+    <t t-name="cash_app.CashAppDashboard" owl="1">
+        <div class="o_cash_dashboard container-fluid">
+            <header class="o_cash_dashboard_header">
+                <div>
+                    <h1>Cash</h1>
+                    <p>Register balances and six weeks of posted cash flow</p>
+                </div>
+            </header>
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <section class="card o_cash_dashboard_create h-100">
+                        <div class="card-body d-flex flex-column">
+                            <span class="fa fa-plus-circle o_cash_dashboard_create_icon"
+                                  aria-hidden="true"/>
+                            <h2>Create Register</h2>
+                            <p>Choose an existing bank or cash journal.</p>
+                            <button type="button" class="btn btn-primary mt-auto"
+                                    t-on-click="createRegister">
+                                Choose Journal
+                            </button>
+                        </div>
+                    </section>
+                </div>
+                <t t-if="!state.registers.length">
+                    <div class="col-12">
+                        <div class="alert alert-info mb-0">
+                            No cash registers yet. Choose a journal to create your first register.
+                        </div>
+                    </div>
+                </t>
+                <t t-foreach="state.registers" t-as="register" t-key="register.id">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <section class="card o_cash_dashboard_register h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="o_cash_dashboard_register_heading">
+                                    <h2 t-esc="register.name"/>
+                                    <span class="o_cash_dashboard_register_label">
+                                        Register Balance
+                                    </span>
+                                    <strong class="o_cash_dashboard_balance"
+                                            t-esc="formatMoney(register.currency, register.balance)"/>
+                                </div>
+                                <div class="o_cash_dashboard_chart_heading">
+                                    <span>Income, Expenses &amp; Net</span>
+                                    <small>Last six weeks</small>
+                                </div>
+                                <svg class="o_cash_dashboard_chart"
+                                     viewBox="0 0 360 160" role="img"
+                                     t-att-aria-label="register.name + ' income, expenses and net cash flow for six weeks'">
+                                    <line class="o_cash_dashboard_zero_axis"
+                                          x1="10" t-att-y1="register.chart.zeroY"
+                                          x2="350" t-att-y2="register.chart.zeroY"/>
+                                    <t t-foreach="register.chart.bars" t-as="week"
+                                       t-key="week.key">
+                                        <rect class="o_cash_dashboard_income_bar"
+                                              t-att-x="week.income.x"
+                                              t-att-y="week.income.y"
+                                              t-att-width="week.width"
+                                              t-att-height="week.income.height"
+                                              t-att-title="week.income.title"/>
+                                        <rect class="o_cash_dashboard_expense_bar"
+                                              t-att-x="week.expense.x"
+                                              t-att-y="week.expense.y"
+                                              t-att-width="week.width"
+                                              t-att-height="week.expense.height"
+                                              t-att-title="week.expense.title"/>
+                                        <text class="o_cash_dashboard_week_label"
+                                              t-att-x="week.center" y="154"
+                                              text-anchor="middle"
+                                              t-esc="week.label"/>
+                                    </t>
+                                    <polyline class="o_cash_dashboard_net_line"
+                                              t-att-points="register.chart.netPoints"/>
+                                    <t t-foreach="register.chart.bars" t-as="week"
+                                       t-key="week.key">
+                                        <circle class="o_cash_dashboard_net_point"
+                                                t-att-cx="week.center"
+                                                t-att-cy="week.netY"
+                                                r="3">
+                                            <title t-esc="week.netTitle"/>
+                                        </circle>
+                                    </t>
+                                </svg>
+                                <div class="o_cash_dashboard_legend">
+                                    <span><i class="o_cash_dashboard_legend_income"/>Income</span>
+                                    <span><i class="o_cash_dashboard_legend_expense"/>Expenses</span>
+                                    <span><i class="o_cash_dashboard_legend_net"/>Net</span>
+                                </div>
+                                <button type="button"
+                                        class="btn btn-outline-primary mt-3"
+                                        t-on-click="() => this.openRegister(register.id)">
+                                    Open Register
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

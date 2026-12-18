@@ -14,8 +14,11 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "cash_app/static/src/js/cash_dashboard.js",
             "cash_app/static/src/js/description_autocomplete.js",
+            "cash_app/static/src/scss/cash_dashboard.scss",
             "cash_app/static/src/scss/description_autocomplete.scss",
+            "cash_app/static/src/xml/cash_dashboard.xml",
             "cash_app/static/src/xml/description_autocomplete.xml",
         ],
     },

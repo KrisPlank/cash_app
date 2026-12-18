@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -8,10 +10,70 @@ class CashAppDashboard(models.Model):
 
     name = fields.Char(required=True, default="Cash")
 
+    @api.model
+    def get_dashboard_data(self):
+        today = fields.Date.context_today(self)
+        current_week_start = today - timedelta(days=today.weekday())
+        first_week_start = current_week_start - timedelta(weeks=5)
+        week_starts = [
+            first_week_start + timedelta(weeks=index) for index in range(6)
+        ]
+        registers = self.env["cash.register"].search([], order="name, id")
+        weekly_data = {
+            register.id: [
+                {
+                    "start": fields.Date.to_string(week_start),
+                    "income": 0.0,
+                    "expense": 0.0,
+                }
+                for week_start in week_starts
+            ]
+            for register in registers
+        }
+
+        if registers:
+            transactions = self.env["cash.register.transaction"].search(
+                [
+                    ("register_id", "in", registers.ids),
+                    ("state", "=", "posted"),
+                    ("date", ">=", first_week_start),
+                    ("date", "<=", today),
+                ],
+                order="date, id",
+            )
+            for transaction in transactions:
+                week_index = (transaction.date - first_week_start).days // 7
+                week = weekly_data[transaction.register_id.id][week_index]
+                week["income"] += transaction.debit
+                week["expense"] += transaction.credit
+
+        return {
+            "registers": [
+                {
+                    "id": register.id,
+                    "name": register.display_name,
+                    "balance": register.balance,
+                    "currency": {
+                        "symbol": register.currency_id.symbol or "",
+                        "position": register.currency_id.position,
+                        "decimal_places": register.currency_id.decimal_places,
+                    },
+                    "weeks": [
+                        {
+                            **week,
+                            "net": week["income"] - week["expense"],
+                        }
+                        for week in weekly_data[register.id]
+                    ],
+                }
+                for register in registers
+            ]
+        }
+
     def action_open_journals(self):
         return {
             "type": "ir.actions.act_window",
-            "name": _("Create Register From Journal"),
+            "name": _("Choose a Bank or Cash Journal"),
             "res_model": "account.journal",
             "view_mode": "list",
             "view_id": self.env.ref(
@@ -37,14 +99,7 @@ class AccountJournal(models.Model):
         )
         if not register:
             register = self.env["cash.register"].create({"journal_id": self.id})
-        return {
-            "type": "ir.actions.act_window",
-            "name": register.display_name,
-            "res_model": "cash.register",
-            "view_mode": "form",
-            "res_id": register.id,
-            "target": "current",
-        }
+        return register.action_open_cash_register()
 
 
 class CashRegister(models.Model):
@@ -148,6 +203,18 @@ class CashRegister(models.Model):
                 _("The opening balance cannot be changed after posting transactions or creating statements.")
             )
         return super().write(vals)
+
+    def action_open_cash_register(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.display_name,
+            "res_model": "cash.register",
+            "view_mode": "form",
+            "view_id": self.env.ref("cash_app.view_cash_register_form").id,
+            "res_id": self.id,
+            "target": "current",
+        }
 
     def action_new_transaction(self):
         self.ensure_one()

@@ -1,0 +1,147 @@
+.o_cash_dashboard {
+    padding: 1.5rem;
+}
+
+.o_cash_dashboard_header {
+    margin-bottom: 1.5rem;
+
+    h1 {
+        margin-bottom: 0.25rem;
+    }
+
+    p {
+        color: #6c757d;
+        margin: 0;
+    }
+}
+
+.o_cash_dashboard_create {
+    border: 1px dashed #9aa8b5;
+    background: #f8fafc;
+
+    h2 {
+        font-size: 1.25rem;
+        margin-top: 0.75rem;
+    }
+
+    p {
+        color: #6c757d;
+    }
+}
+
+.o_cash_dashboard_create_icon {
+    color: #3978b8;
+    font-size: 1.75rem;
+}
+
+.o_cash_dashboard_register {
+    border-color: #e2e8f0;
+    box-shadow: 0 0.125rem 0.5rem rgb(20 35 50 / 6%);
+
+    h2 {
+        font-size: 1.2rem;
+        margin-bottom: 0.75rem;
+    }
+}
+
+.o_cash_dashboard_register_label {
+    color: #6c757d;
+    display: block;
+    font-size: 0.85rem;
+}
+
+.o_cash_dashboard_balance {
+    color: #1d3448;
+    display: block;
+    font-size: 1.65rem;
+    margin-top: 0.15rem;
+}
+
+.o_cash_dashboard_chart_heading {
+    align-items: baseline;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.25rem;
+
+    span {
+        font-weight: 600;
+    }
+
+    small {
+        color: #6c757d;
+    }
+}
+
+.o_cash_dashboard_chart {
+    display: block;
+    margin-top: 0.25rem;
+    overflow: visible;
+    width: 100%;
+}
+
+.o_cash_dashboard_zero_axis {
+    stroke: #cbd5df;
+    stroke-width: 1;
+}
+
+.o_cash_dashboard_income_bar {
+    fill: #2878c7;
+}
+
+.o_cash_dashboard_expense_bar {
+    fill: #e25555;
+}
+
+.o_cash_dashboard_net_line {
+    fill: none;
+    stroke: #1d3448;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+.o_cash_dashboard_net_point {
+    fill: #fff;
+    stroke: #1d3448;
+    stroke-width: 2;
+}
+
+.o_cash_dashboard_week_label {
+    fill: #6c757d;
+    font-size: 10px;
+}
+
+.o_cash_dashboard_legend {
+    color: #5f6b76;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    gap: 1rem;
+    justify-content: center;
+
+    span {
+        align-items: center;
+        display: inline-flex;
+        gap: 0.35rem;
+    }
+
+    i {
+        border-radius: 2px;
+        display: inline-block;
+        height: 0.65rem;
+        width: 0.65rem;
+    }
+}
+
+.o_cash_dashboard_legend_income {
+    background: #2878c7;
+}
+
+.o_cash_dashboard_legend_expense {
+    background: #e25555;
+}
+
+.o_cash_dashboard_legend_net {
+    background: #1d3448;
+    height: 2px !important;
+}

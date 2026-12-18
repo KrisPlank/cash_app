@@ -1,6 +1,6 @@
 <odoo>
     <menuitem id="menu_cash_app_root" name="Cash"
-              action="action_cash_app_dashboard" sequence="10"
+              action="action_cash_app_dashboard_client" sequence="10"
               web_icon="cash_app,static/description/icon.png"
               groups="account.group_account_user"/>
     <menuitem id="menu_cash_app_registers" name="Cash Registers"
@@ -9,10 +9,7 @@
     <menuitem id="menu_cash_app_transactions" name="Transactions"
               parent="menu_cash_app_root" action="action_cash_register_transactions"
               sequence="15" groups="account.group_account_user"/>
-    <menuitem id="menu_cash_app_journals" name="Create Register From Journal"
-              parent="menu_cash_app_root" action="action_cash_register_journals"
-              sequence="20" groups="account.group_account_user"/>
     <menuitem id="menu_cash_app_statements" name="Statement Reconciliations"
               parent="menu_cash_app_root" action="action_cash_register_statements"
-              sequence="30" groups="account.group_account_user"/>
+              sequence="20" groups="account.group_account_user"/>
 </odoo>
