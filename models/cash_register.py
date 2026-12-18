@@ -206,12 +206,14 @@ class CashRegister(models.Model):
 
     def action_open_cash_register(self):
         self.ensure_one()
+        view_id = self.env.ref("cash_app.view_cash_register_form").id
         return {
             "type": "ir.actions.act_window",
             "name": self.display_name,
             "res_model": "cash.register",
             "view_mode": "form",
-            "view_id": self.env.ref("cash_app.view_cash_register_form").id,
+            "view_id": view_id,
+            "views": [[view_id, "form"]],
             "res_id": self.id,
             "target": "current",
         }
