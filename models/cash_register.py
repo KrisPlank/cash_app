@@ -340,8 +340,17 @@ class CashRegisterTransaction(models.Model):
 
     def action_delete_transaction(self):
         self.ensure_one()
+        register_id = self.register_id.id
+        register_name = self.register_id.display_name
         self.unlink()
-        return {"type": "ir.actions.act_window_close"}
+        return {
+            "type": "ir.actions.act_window",
+            "name": register_name,
+            "res_model": "cash.register",
+            "view_mode": "form",
+            "res_id": register_id,
+            "target": "current",
+        }
 
     def unlink(self):
         self._check_not_in_reconciled_statement()
