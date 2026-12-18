@@ -15,3 +15,9 @@
     background-color: #18c964 !important;
     color: #092b17 !important;
 }
+
+.o_cash_transaction_scroll .o_list_renderer,
+.o_cash_transaction_scroll.o_list_renderer {
+    max-height: 55vh;
+    overflow-y: auto;
+}

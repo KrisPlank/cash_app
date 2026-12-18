@@ -40,7 +40,7 @@
                     </group>
                     <notebook>
                         <page string="Transactions">
-                            <field name="transaction_ids">
+                            <field name="transaction_ids" class="o_cash_transaction_scroll">
                                 <list create="0" delete="0">
                                     <field name="date"/>
                                     <field name="description"/>
