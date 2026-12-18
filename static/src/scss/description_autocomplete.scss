@@ -3,3 +3,15 @@
     max-height: 16rem;
     overflow-y: auto;
 }
+
+.o_cash_transaction_status .badge.text-bg-info,
+.o_cash_transaction_status.badge.text-bg-info {
+    background-color: #69b5f7 !important;
+    color: #10243a !important;
+}
+
+.o_cash_transaction_status .badge.text-bg-success,
+.o_cash_transaction_status.badge.text-bg-success {
+    background-color: #18c964 !important;
+    color: #092b17 !important;
+}

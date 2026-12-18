@@ -49,6 +49,11 @@
                                     <field name="credit" string="Withdrawal"/>
                                     <field name="balance"/>
                                     <field name="is_reconciled" string="R" widget="boolean" readonly="1" width="40px"/>
+                                    <field name="state" string="Status" widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-success="state == 'posted'"
+                                           class="o_cash_transaction_status"
+                                           readonly="1"/>
                                 </list>
                             </field>
                         </page>
