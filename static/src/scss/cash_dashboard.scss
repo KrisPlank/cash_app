@@ -16,16 +16,17 @@
 }
 
 .o_cash_dashboard_create {
-    border: 1px dashed #9aa8b5;
-    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 0.125rem 0.5rem rgba(20, 35, 50, 0.06);
 
     h2 {
+        color: #1d3448;
         font-size: 1.25rem;
         margin-top: 0.75rem;
     }
 
     p {
-        color: #6c757d;
+        color: var(--bs-body-color);
     }
 }
 
