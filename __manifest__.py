@@ -12,6 +12,12 @@
         "views/cash_app_dashboard_views.xml",
         "views/cash_app_menu.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "cash_app/static/src/js/description_autocomplete.js",
+            "cash_app/static/src/xml/description_autocomplete.xml",
+        ],
+    },
     "application": True,
     "installable": True,
     "license": "LGPL-3",

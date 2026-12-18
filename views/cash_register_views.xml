@@ -94,7 +94,8 @@
                         <group>
                             <field name="register_id" readonly="state != 'draft'"/>
                             <field name="date" readonly="state != 'draft'"/>
-                            <field name="description" readonly="state != 'draft'"/>
+                            <field name="description" widget="cash_description_autocomplete"
+                                   readonly="state != 'draft'"/>
                             <field name="account_id" readonly="state != 'draft'"/>
                         </group>
                         <group>

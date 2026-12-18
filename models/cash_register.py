@@ -366,6 +366,24 @@ class CashRegisterTransaction(models.Model):
             "target": "current",
         }
 
+    @api.model
+    def get_description_suggestions(self, register_id):
+        register = self.env["cash.register"].search(
+            [("id", "=", register_id)], limit=1
+        )
+        if not register:
+            raise UserError(_("The selected cash register is unavailable."))
+        transactions = self.search(
+            [
+                ("company_id", "=", register.company_id.id),
+                ("state", "=", "posted"),
+                ("description", "!=", False),
+            ],
+            order="date desc, id desc",
+            limit=500,
+        )
+        return list(dict.fromkeys(transactions.mapped("description")))[:100]
+
     def unlink(self):
         self._check_not_in_reconciled_statement()
         self.mapped("statement_line_ids").unlink()

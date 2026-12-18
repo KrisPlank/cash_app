@@ -1,0 +1,15 @@
+<templates xml:space="preserve">
+    <t t-name="cash_app.DescriptionAutocompleteCharField"
+       t-inherit="web.CharField"
+       t-inherit-mode="primary">
+        <xpath expr="//input[@t-ref='input']" position="attributes">
+            <attribute name="t-att-list">props.id + '_description_suggestions'</attribute>
+        </xpath>
+        <xpath expr="//input[@t-ref='input']" position="after">
+            <datalist t-att-id="props.id + '_description_suggestions'">
+                <option t-foreach="state.suggestions" t-as="suggestion"
+                        t-key="suggestion" t-att-value="suggestion"/>
+            </datalist>
+        </xpath>
+    </t>
+</templates>
