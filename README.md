@@ -15,7 +15,8 @@ The Cash dashboard is the module's opening screen. It has a **Create Register**
 card for choosing an existing bank or cash journal, plus one card per register
 with its balance and a six-week income/expense chart. Each chart shows posted
 transactions by Monday-starting week, with net cash flow calculated as income
-minus expenses. Use **Open Register** to go directly to a register.
+minus expenses. Use **Open Register** to go directly to a register or select
+**Dashboard** from the Cash menu to return to the dashboard at any time.
 
 The register's **Transactions** table remains visible. **Search Transactions**
 opens that register's transactions in a separate list with Odoo's standard

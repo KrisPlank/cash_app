@@ -3,6 +3,9 @@
               action="action_cash_app_dashboard_client" sequence="10"
               web_icon="cash_app,static/description/icon.png"
               groups="account.group_account_user"/>
+    <menuitem id="menu_cash_app_dashboard" name="Dashboard"
+              parent="menu_cash_app_root" action="action_cash_app_dashboard_client"
+              sequence="1" groups="account.group_account_user"/>
     <menuitem id="menu_cash_app_registers" name="Cash Registers"
               parent="menu_cash_app_root" action="action_cash_registers"
               sequence="10" groups="account.group_account_user"/>
