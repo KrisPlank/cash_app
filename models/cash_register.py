@@ -80,6 +80,65 @@ class CashRegister(models.Model):
     transaction_ids = fields.One2many(
         "cash.register.transaction", "register_id", string="Transactions"
     )
+    filtered_transaction_ids = fields.One2many(
+        "cash.register.transaction",
+        "register_id",
+        compute="_compute_filtered_transactions",
+        string="Filtered Transactions",
+    )
+    transaction_search = fields.Char(
+        string="Search all transaction fields",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_date = fields.Date(
+        string="Date",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_description = fields.Char(
+        string="Description",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_account_id = fields.Many2one(
+        "account.account",
+        string="Account",
+        check_company=True,
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_deposit = fields.Char(
+        string="Deposit",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_withdrawal = fields.Char(
+        string="Withdrawal",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_balance = fields.Char(
+        string="Balance",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_reconciled = fields.Selection(
+        [
+            ("all", "All"),
+            ("reconciled", "Reconciled"),
+            ("unreconciled", "Not Reconciled"),
+        ],
+        string="R",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
+    transaction_filter_state = fields.Selection(
+        [("all", "All"), ("draft", "Draft"), ("posted", "Posted")],
+        string="Status",
+        compute="_compute_transaction_filter_defaults",
+        inverse="_inverse_transaction_filter_defaults",
+    )
     statement_ids = fields.One2many(
         "cash.register.statement", "register_id", string="Statements"
     )
@@ -124,6 +183,161 @@ class CashRegister(models.Model):
             register.balance = register.opening_balance + sum(
                 posted.mapped(lambda transaction: transaction.debit - transaction.credit)
             )
+
+    @api.depends("id")
+    def _compute_transaction_filter_defaults(self):
+        for register in self:
+            register.transaction_search = False
+            register.transaction_filter_date = False
+            register.transaction_filter_description = False
+            register.transaction_filter_account_id = False
+            register.transaction_filter_deposit = False
+            register.transaction_filter_withdrawal = False
+            register.transaction_filter_balance = False
+            register.transaction_filter_reconciled = "all"
+            register.transaction_filter_state = "all"
+
+    def _inverse_transaction_filter_defaults(self):
+        return None
+
+    @api.depends(
+        "opening_balance",
+        "transaction_search",
+        "transaction_filter_date",
+        "transaction_filter_description",
+        "transaction_filter_account_id",
+        "transaction_filter_deposit",
+        "transaction_filter_withdrawal",
+        "transaction_filter_balance",
+        "transaction_filter_reconciled",
+        "transaction_filter_state",
+        "transaction_ids",
+        "transaction_ids.date",
+        "transaction_ids.description",
+        "transaction_ids.account_id",
+        "transaction_ids.account_id.name",
+        "transaction_ids.account_id.code",
+        "transaction_ids.debit",
+        "transaction_ids.credit",
+        "transaction_ids.state",
+        "transaction_ids.is_reconciled",
+    )
+    def _compute_filtered_transactions(self):
+        transaction_model = self.env["cash.register.transaction"]
+        for register in self:
+            transactions = transaction_model.search(
+                [("register_id", "=", register.id)], order="date, id"
+            )
+            running_balance = register.opening_balance
+            visible_ids = []
+            query = (register.transaction_search or "").strip().casefold()
+            description_filter = (
+                register.transaction_filter_description or ""
+            ).strip().casefold()
+            account_filter = register.transaction_filter_account_id
+            deposit_filter = (
+                register.transaction_filter_deposit or ""
+            ).strip().casefold()
+            withdrawal_filter = (
+                register.transaction_filter_withdrawal or ""
+            ).strip().casefold()
+            balance_filter = (
+                register.transaction_filter_balance or ""
+            ).strip().casefold()
+
+            def amount_search_values(amount):
+                rounded = register.currency_id.round(amount)
+                return {
+                    str(rounded),
+                    f"{rounded:.{register.currency_id.decimal_places}f}",
+                    f"{rounded:g}",
+                }
+
+            for transaction in transactions:
+                if transaction.state == "posted":
+                    running_balance += transaction.debit - transaction.credit
+                balance = running_balance
+                account_name = transaction.account_id.display_name or ""
+                account_code = transaction.account_id.code or ""
+                reconciled_text = (
+                    _("Reconciled") if transaction.is_reconciled else _("Not Reconciled")
+                )
+                state_text = (
+                    _("Draft") if transaction.state == "draft" else _("Posted")
+                )
+                amount_values = (
+                    transaction.debit,
+                    transaction.credit,
+                    balance,
+                )
+
+                if query:
+                    searchable_values = [
+                        fields.Date.to_string(transaction.date) or "",
+                        transaction.description or "",
+                        account_name,
+                        account_code,
+                        state_text,
+                        transaction.state,
+                        reconciled_text,
+                        "reconciled"
+                        if transaction.is_reconciled
+                        else "unreconciled",
+                        "true" if transaction.is_reconciled else "false",
+                        "R" if transaction.is_reconciled else "",
+                        " ".join(
+                            value
+                            for amount in amount_values
+                            for value in amount_search_values(amount)
+                        ),
+                    ]
+                    if query not in " ".join(searchable_values).casefold():
+                        continue
+
+                if (
+                    register.transaction_filter_date
+                    and transaction.date != register.transaction_filter_date
+                ):
+                    continue
+                if description_filter and description_filter not in (
+                    transaction.description or ""
+                ).casefold():
+                    continue
+                if account_filter and transaction.account_id != account_filter:
+                    continue
+                if deposit_filter and not any(
+                    deposit_filter in value.casefold()
+                    for value in amount_search_values(transaction.debit)
+                ):
+                    continue
+                if withdrawal_filter and not any(
+                    withdrawal_filter in value.casefold()
+                    for value in amount_search_values(transaction.credit)
+                ):
+                    continue
+                if balance_filter and not any(
+                    balance_filter in value.casefold()
+                    for value in amount_search_values(balance)
+                ):
+                    continue
+                if (
+                    register.transaction_filter_reconciled == "reconciled"
+                    and not transaction.is_reconciled
+                ):
+                    continue
+                if (
+                    register.transaction_filter_reconciled == "unreconciled"
+                    and transaction.is_reconciled
+                ):
+                    continue
+                if (
+                    register.transaction_filter_state
+                    not in (False, "all", transaction.state)
+                ):
+                    continue
+                visible_ids.append(transaction.id)
+
+            register.filtered_transaction_ids = transaction_model.browse(visible_ids)
 
     @api.constrains("journal_id")
     def _check_journal(self):

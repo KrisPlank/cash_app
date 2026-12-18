@@ -38,9 +38,28 @@
                             <field name="balance"/>
                         </group>
                     </group>
+                    <group>
+                        <field name="transaction_search"
+                               string="Search all transaction fields"
+                               placeholder="Search transactions..."/>
+                    </group>
+                    <group string="Filter by field" col="4">
+                        <field name="transaction_filter_date"/>
+                        <field name="transaction_filter_description"/>
+                        <field name="transaction_filter_account_id"/>
+                        <field name="transaction_filter_deposit"
+                               placeholder="Enter an amount"/>
+                        <field name="transaction_filter_withdrawal"
+                               placeholder="Enter an amount"/>
+                        <field name="transaction_filter_balance"
+                               placeholder="Enter an amount"/>
+                        <field name="transaction_filter_reconciled"/>
+                        <field name="transaction_filter_state"/>
+                    </group>
                     <notebook>
                         <page string="Transactions">
-                            <field name="transaction_ids" class="o_cash_transaction_scroll">
+                            <field name="filtered_transaction_ids"
+                                   class="o_cash_transaction_scroll" readonly="0">
                                 <list create="0" delete="0">
                                     <field name="date"/>
                                     <field name="description"/>

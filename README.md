@@ -23,6 +23,11 @@ action removes its generated journal entry and any Odoo
 reconciliation links on that entry. This may reopen linked invoices or payments,
 and Odoo accounting lock dates can prevent the operation. Transactions included
 in a reconciled Cash statement cannot be reset or deleted.
+Use **Search all transaction fields** for a text search across the register's
+dates, descriptions, accounts, amounts, reconciliation status, and posting
+status. The **Filter by field** controls can narrow by an exact date or account,
+text in descriptions and amounts, and reconciliation or posting status. These
+filters are temporary and do not change or save register data.
 
 Statement reconciliation is app-only: it tracks selected posted transactions
 against a statement ending balance but does not create Odoo-native bank statement
