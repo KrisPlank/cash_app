@@ -3,13 +3,23 @@
        t-inherit="web.CharField"
        t-inherit-mode="primary">
         <xpath expr="//input[@t-ref='input']" position="attributes">
-            <attribute name="t-att-list">props.id + '_description_suggestions'</attribute>
+           <attribute name="t-on-input">onDescriptionInput</attribute>
+           <attribute name="t-on-keydown">onDescriptionKeydown</attribute>
         </xpath>
         <xpath expr="//input[@t-ref='input']" position="after">
-            <datalist t-att-id="props.id + '_description_suggestions'">
-                <option t-foreach="state.suggestions" t-as="suggestion"
-                        t-key="suggestion" t-att-value="suggestion"/>
-            </datalist>
+           <div t-if="state.isOpen" t-ref="suggestions"
+                class="dropdown-menu show o_cash_description_suggestions"
+                role="listbox">
+               <button t-foreach="state.filteredSuggestions" t-as="suggestion"
+                       t-key="suggestion" type="button" class="dropdown-item"
+                       t-att-class="{'active': state.activeIndex === suggestion_index}"
+                       t-att-aria-selected="state.activeIndex === suggestion_index"
+                       t-on-mouseenter="() => this.onSuggestionMouseEnter(suggestion_index)"
+                       t-on-mousedown="onSuggestionMouseDown"
+                       t-on-click="() => this.selectSuggestion(suggestion)">
+                   <t t-esc="suggestion"/>
+               </button>
+           </div>
         </xpath>
     </t>
 </templates>
