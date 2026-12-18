@@ -19,7 +19,8 @@
             <form string="Cash Register">
                 <header>
                     <button name="action_open_transactions" type="object"
-                            string="Transactions"/>
+                            string="Search Transactions"
+                            help="Open the searchable transaction list with filters and grouping."/>
                     <button name="action_new_statement" type="object"
                             string="Reconcile Statement" class="btn-primary"/>
                     <button name="action_new_transaction" type="object"
@@ -41,6 +42,29 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Transactions">
+                            <field name="transaction_ids"
+                                   class="o_cash_transaction_scroll"
+                                   create="0" delete="0">
+                                <list create="0" delete="0">
+                                    <field name="date"/>
+                                    <field name="description"/>
+                                    <field name="account_id"/>
+                                    <field name="debit" string="Deposit"/>
+                                    <field name="credit" string="Withdrawal"/>
+                                    <field name="balance"/>
+                                    <field name="is_reconciled" string="R"
+                                           widget="boolean" readonly="1"
+                                           width="40px"/>
+                                    <field name="state" string="Status"
+                                           widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-success="state == 'posted'"
+                                           class="o_cash_transaction_status"
+                                           readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Statements">
                             <field name="statement_ids" create="0" delete="0">
                                 <list>

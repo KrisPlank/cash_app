@@ -13,10 +13,11 @@ The app label is **Cash**, and its launcher/menu icon is
 
 The Cash dashboard is the module's opening screen. Use **Create Register
 From Journal** to choose an existing bank or cash journal. The **Transactions**
-button on a register opens its transactions in a separate list; the
-**Transactions** menu opens transactions across all registers. This list uses
-Odoo's standard search bar, filters, and Group By controls. **New Transaction**
-opens a form dialog; posting returns to the register. Transactions are posted as
+table remains visible on each register. **Search Transactions** opens that
+register's transactions in a separate list with Odoo's standard search bar,
+filters, and Group By controls; the **Transactions** menu opens transactions
+across all registers. **New Transaction** opens a form dialog; posting returns
+to the register. Transactions are posted as
 balanced journal entries; Deposit and Withdrawal amounts are movements in the
 bank account. The Description field suggests descriptions from recent posted
 transactions across the same company. Draft descriptions are not added to
