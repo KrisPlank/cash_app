@@ -30,6 +30,7 @@ class CashRegisterSchedule(models.Model):
     credit = fields.Monetary(currency_field="currency_id", default=0.0)
     frequency = fields.Selection(
         [
+            ("once", "Once"),
             ("daily", "Daily"),
             ("weekly", "Weekly"),
             ("monthly", "Monthly"),
@@ -44,7 +45,7 @@ class CashRegisterSchedule(models.Model):
         help="The last date on which a transaction may be generated. Leave empty to run forever."
     )
     next_date = fields.Date(
-        string="Next Recurring Date", required=True, readonly=True, copy=False
+        string="Next Recurring Date", readonly=True, copy=False
     )
     next_run_date = fields.Date(
         string="Next Transaction Date",
@@ -197,12 +198,19 @@ class CashRegisterSchedule(models.Model):
     def action_resume(self):
         for schedule in self:
             if not schedule.next_run_date:
-                raise UserError(_("Extend or clear the end date before resuming this schedule."))
+                raise UserError(_(
+                    "There are no upcoming transaction dates. Add an additional date "
+                    "or, for a recurring schedule, extend or clear the end date before resuming."
+                ))
         self.write({"state": "running", "last_error": False})
 
     def _is_past_regular_occurrence(self, day):
         self.ensure_one()
-        if not self.has_generated or day < self.start_date or day >= self.next_date:
+        if not self.has_generated:
+            return False
+        if self.frequency == "once":
+            return day == self.start_date
+        if day < self.start_date or day >= self.next_date:
             return False
         if self.frequency == "daily":
             return True
@@ -214,6 +222,8 @@ class CashRegisterSchedule(models.Model):
 
     def _next_occurrence(self):
         self.ensure_one()
+        if self.frequency == "once":
+            return False
         if self.frequency == "daily":
             return self.next_date + timedelta(days=1)
         if self.frequency == "weekly":
@@ -238,6 +248,12 @@ class CashRegisterSchedule(models.Model):
             line.date for line in self.additional_date_ids
             if not line.processed and start <= line.date <= end
         }
+        if not self.next_date:
+            return sorted(dates)
+        if self.frequency == "once":
+            if start <= self.next_date <= end:
+                dates.add(self.next_date)
+            return sorted(dates)
         lower_bound = max(start, self.next_date)
         if lower_bound <= end:
             if self.frequency in ("daily", "weekly"):

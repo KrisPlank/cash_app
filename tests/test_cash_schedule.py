@@ -237,6 +237,78 @@ class TestCashSchedule(TransactionCase):
         yearly.write({"next_date": date(2027, 2, 28)})
         self.assertEqual(yearly._next_occurrence(), date(2028, 2, 29))
 
+    def test_once_schedule_generates_start_and_additional_dates(self):
+        start = date(2024, 1, 1)
+        schedule = self.make_schedule(
+            frequency="once",
+            start_date=start,
+            additional_date_ids=[
+                Command.create({"date": start}),
+                Command.create({"date": date(2024, 1, 10)}),
+                Command.create({"date": date(2024, 2, 2)}),
+            ],
+        )
+        self.assertEqual(
+            schedule._calendar_occurrence_dates(start, date(2024, 12, 31)),
+            [start, date(2024, 1, 10), date(2024, 2, 2)],
+        )
+        summary = self.env["cash.app.dashboard"]._get_scheduled_summary(start)
+        self.assertEqual(summary["totals"]["month"]["count"], 2)
+        self.assertEqual([month["credit"] for month in summary["forecast"][:2]], [40, 20])
+
+        self.assertEqual(schedule._generate_due_transactions(start), 1)
+        self.assertFalse(schedule.next_date)
+        self.assertEqual(schedule.next_run_date, date(2024, 1, 10))
+        self.assertEqual(schedule.state, "running")
+        self.assertEqual(
+            schedule._calendar_occurrence_dates(start, date(2024, 12, 31)),
+            [date(2024, 1, 10), date(2024, 2, 2)],
+        )
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 2, 2)), 2)
+        self.assertEqual(schedule.state, "completed")
+        self.assertFalse(schedule.next_run_date)
+        self.assertEqual(schedule._generate_due_transactions(date(2025, 1, 1)), 0)
+        transactions = self.env["cash.register.transaction"].search(
+            [("schedule_id", "=", schedule.id)], order="date"
+        )
+        self.assertEqual(
+            transactions.mapped("date"), [start, date(2024, 1, 10), date(2024, 2, 2)]
+        )
+
+    def test_once_completed_schedule_can_add_dates_without_repeating_start(self):
+        start = date(2024, 1, 1)
+        form = Form(self.env["cash.register.schedule"])
+        form.register_id = self.register
+        form.description = "One-time bill"
+        form.account_id = self.category
+        form.credit = 20.0
+        form.start_date = start
+        form.frequency = "once"
+        schedule = form.save()
+        self.assertEqual(schedule._generate_due_transactions(start), 1)
+        self.assertEqual(schedule.state, "completed")
+        self.assertFalse(schedule.next_date)
+        self.assertEqual(schedule._calendar_occurrence_dates(start, date(2024, 12, 31)), [])
+        with self.assertRaises(UserError):
+            schedule.action_resume()
+
+        past = self.env["cash.register.schedule.date"].create({
+            "schedule_id": schedule.id, "date": start,
+        })
+        self.assertTrue(past.processed)
+        self.assertEqual(schedule.state, "completed")
+        self.env["cash.register.schedule.date"].create({
+            "schedule_id": schedule.id, "date": date(2024, 1, 10),
+        })
+        self.assertEqual(schedule.state, "running")
+        self.assertEqual(schedule.next_run_date, date(2024, 1, 10))
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 1, 10)), 1)
+        self.assertEqual(schedule.state, "completed")
+        self.assertEqual(
+            self.env["cash.register.transaction"].search_count([("schedule_id", "=", schedule.id)]),
+            2,
+        )
+
     def test_catch_up_creates_drafts_once_through_inclusive_end(self):
         schedule = self.make_schedule(
             frequency="monthly",

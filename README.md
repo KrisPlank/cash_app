@@ -42,11 +42,13 @@ and Odoo accounting lock dates can prevent the operation. Transactions included
 in a reconciled Cash statement cannot be reset or deleted.
 
 Use **Scheduled Transactions** from the Cash menu or a register to create
-recurring draft transactions. When creating one from the menu, select an
-existing register from an allowed company. Choose a start date and a daily, weekly,
-monthly, quarterly, or yearly frequency. The next recurring and transaction dates
-initially follow the start date. Leave the end date empty to run forever, or enter
-an inclusive end date. Monthly, quarterly, and yearly
+scheduled draft transactions. When creating one from the menu, select an
+existing register from an allowed company. Choose a start date and a frequency
+of once, daily, weekly, monthly, quarterly, or yearly. Once generates a single
+regular transaction on the start date, with optional additional dates. The next
+recurring and transaction dates initially follow the start date. For recurring
+schedules, leave the end date empty to run forever, or enter an inclusive end
+date. Monthly, quarterly, and yearly
 schedules use the last day of shorter months and return to the original day
 when possible. Add one or more **Additional Dates** within the schedule's
 start and end dates to generate drafts in addition to the recurring dates.
@@ -60,9 +62,9 @@ kanban views offer Group By controls.
 The calendar projects upcoming recurring and additional dates from today
 through two years ahead; each entry opens its schedule. Paused and
 attention-needed schedules are labeled and shown as projections, not promises
-that a transaction will be generated. Completed schedules have no future
-occurrences unless their end date has been extended. Calendar entries cannot
-be dragged and viewing them does not create transactions.
+that a transaction will be generated. Completed schedules can gain future
+occurrences when their end date is extended or additional dates are added.
+Calendar entries cannot be dragged and viewing them does not create transactions.
 
 The dashboard's **Scheduled Transactions** card shows counts and separate
 deposit and withdrawal totals for the current calendar week (Monday-Sunday),
