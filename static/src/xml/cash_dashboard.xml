@@ -7,16 +7,13 @@
                     <p>Register balances and six weeks of posted cash flow</p>
                 </div>
             </header>
-            <div class="row g-3">
-                <t t-if="!state.registers.length">
-                    <div class="col-12">
-                        <div class="alert alert-info mb-0">
-                            No cash registers yet. Choose a journal to create your first register.
-                        </div>
-                    </div>
-                </t>
+            <div t-if="!state.registers.length" class="alert alert-info mb-3">
+                No cash registers yet. Choose a journal to create your first register.
+            </div>
+            <div t-if="state.registers.length" class="o_cash_dashboard_registers"
+                 role="region" aria-label="Cash registers" tabindex="0">
                 <t t-foreach="state.registers" t-as="register" t-key="register.id">
-                    <div class="col-12 col-md-6 col-xl-4">
+                    <div class="o_cash_dashboard_register_column">
                         <section class="card o_cash_dashboard_register h-100">
                             <div class="card-body d-flex flex-column">
                                 <div class="o_cash_dashboard_card_heading">
@@ -41,11 +38,18 @@
                                     <small>Last six weeks</small>
                                 </div>
                                 <svg class="o_cash_dashboard_chart"
-                                     viewBox="0 0 360 160" role="img"
+                                     t-att-viewBox="'0 0 ' + register.chart.width + ' 160'" role="img"
                                      t-att-aria-label="register.name + ' income, expenses and net cash flow for six weeks'">
+                                    <t t-foreach="register.chart.axisLabels" t-as="tick"
+                                       t-key="tick.value">
+                                        <text class="o_cash_dashboard_axis_label"
+                                              t-att-x="register.chart.axisLeft - 6" t-att-y="tick.y"
+                                              text-anchor="end" dominant-baseline="middle"
+                                              t-esc="tick.label"/>
+                                    </t>
                                     <line class="o_cash_dashboard_zero_axis"
-                                          x1="10" t-att-y1="register.chart.zeroY"
-                                          x2="350" t-att-y2="register.chart.zeroY"/>
+                                          t-att-x1="register.chart.axisLeft" t-att-y1="register.chart.zeroY"
+                                          t-att-x2="register.chart.axisRight" t-att-y2="register.chart.zeroY"/>
                                     <t t-foreach="register.chart.bars" t-as="week"
                                        t-key="week.key">
                                         <rect class="o_cash_dashboard_income_bar"
@@ -91,7 +95,9 @@
                         </section>
                     </div>
                 </t>
-                <div class="col-12 col-md-6 col-xl-4" t-if="state.scheduled">
+            </div>
+            <div class="row g-3">
+                <div class="col-12 col-lg-6 col-xl-5" t-if="state.scheduled">
                     <section class="card o_cash_dashboard_scheduled h-100">
                         <div class="card-body">
                             <div class="o_cash_dashboard_card_heading mb-2">
@@ -132,12 +138,20 @@
                                 <span>Six-Month Forecast</span>
                                 <small>Pending schedules</small>
                             </div>
-                            <svg class="o_cash_dashboard_chart" viewBox="0 0 360 160"
+                            <svg class="o_cash_dashboard_chart"
+                                 t-att-viewBox="'0 0 ' + state.scheduled.chart.width + ' 160'"
                                  role="img"
                                  aria-label="Six-month forecast of scheduled deposits, withdrawals and net">
+                                <t t-foreach="state.scheduled.chart.axisLabels" t-as="tick"
+                                   t-key="tick.value">
+                                    <text class="o_cash_dashboard_axis_label"
+                                          t-att-x="state.scheduled.chart.axisLeft - 6" t-att-y="tick.y"
+                                          text-anchor="end" dominant-baseline="middle"
+                                          t-esc="tick.label"/>
+                                </t>
                                 <line class="o_cash_dashboard_zero_axis"
-                                      x1="10" t-att-y1="state.scheduled.chart.zeroY"
-                                      x2="350" t-att-y2="state.scheduled.chart.zeroY"/>
+                                      t-att-x1="state.scheduled.chart.axisLeft" t-att-y1="state.scheduled.chart.zeroY"
+                                      t-att-x2="state.scheduled.chart.axisRight" t-att-y2="state.scheduled.chart.zeroY"/>
                                 <t t-foreach="state.scheduled.chart.bars" t-as="month"
                                    t-key="month.key">
                                     <rect class="o_cash_dashboard_income_bar"

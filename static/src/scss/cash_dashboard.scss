@@ -36,6 +36,33 @@
     font-size: 1.75rem;
 }
 
+.o_cash_dashboard_registers {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1rem;
+    margin-bottom: 0.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0.125rem 0.75rem;
+}
+
+.o_cash_dashboard_register_column {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .o_cash_dashboard_register_column {
+        flex-basis: calc((100% - 1rem) / 2);
+    }
+}
+
+@media (min-width: 1200px) {
+    .o_cash_dashboard_register_column {
+        flex-basis: calc((100% - 2rem) / 3);
+    }
+}
+
 .o_cash_dashboard_register {
     border-color: #e2e8f0;
     box-shadow: 0 0.125rem 0.5rem rgba(20, 35, 50, 0.06);
@@ -59,13 +86,36 @@
 }
 
 .o_cash_dashboard_pending {
+    align-items: baseline;
+    display: flex;
     flex: 3 1 0;
+    gap: 0.25rem;
+    justify-content: flex-end;
     min-width: 0;
     text-align: right;
 
     .btn {
         text-align: right;
         white-space: normal;
+    }
+
+    strong {
+        white-space: nowrap;
+    }
+}
+
+.o_cash_dashboard_scheduled .o_cash_dashboard_card_heading {
+    align-items: baseline;
+
+    > h2 {
+        flex: 0 0 auto;
+        margin-top: 0;
+        overflow-wrap: normal;
+        white-space: nowrap;
+    }
+
+    > .o_cash_dashboard_pending {
+        flex: 1 1 auto;
     }
 }
 
@@ -133,6 +183,11 @@
 
 .o_cash_dashboard_week_label {
     fill: #6c757d;
+    font-size: 10px;
+}
+
+.o_cash_dashboard_axis_label {
+    fill: var(--bs-body-color);
     font-size: 10px;
 }
 

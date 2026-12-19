@@ -24,6 +24,9 @@
             "cash_app/static/src/xml/cash_dashboard.xml",
             "cash_app/static/src/xml/description_autocomplete.xml",
         ],
+        "web.assets_unit_tests": [
+            "cash_app/static/tests/cash_dashboard.test.js",
+        ],
     },
     "application": True,
     "installable": True,

@@ -13,9 +13,13 @@ The app label is **Cash**, and its launcher/menu icon is
 
 The Cash dashboard is the module's opening screen. It has a **Create Register**
 card for choosing an existing bank or cash journal, plus one card per register
-with its balance and a six-week income/expense chart. Each chart shows posted
+with its balance and a six-week income/expense chart. Register cards occupy a
+single horizontally scrollable row above the Scheduled Transactions and Create
+Register cards. Each chart shows posted
 transactions by Monday-starting week, with net cash flow calculated as income
-minus expenses. Use **Open Register** to go directly to a register or select
+minus expenses. Both dashboard charts display symmetric top and bottom axis
+labels, starting at +/-500 and increasing in 500-unit steps as needed.
+Use **Open Register** to go directly to a register or select
 **Dashboard** from the Cash menu to return to the dashboard at any time.
 Each register card's **Pending Validation** link counts all of that register's
 draft transactions and opens them with removable register and Draft filters.

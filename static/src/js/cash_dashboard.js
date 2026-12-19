@@ -72,14 +72,10 @@ export class CashAppDashboard extends Component {
             net: _t("net (income - expenses)"),
         }
     ) {
-        const width = 360;
         const height = 160;
-        const left = 10;
         const right = 10;
         const top = 10;
         const bottom = 32;
-        const plotWidth = width - left - right;
-        const plotHeight = height - top - bottom;
         const largestValue = Math.max(
             0,
             ...register.weeks.flatMap((week) => [
@@ -88,8 +84,16 @@ export class CashAppDashboard extends Component {
                 Math.abs(week.net),
             ])
         );
-        const range = largestValue || 1;
-        const limit = range * 1.1;
+        const limit = Math.max(500, Math.ceil(largestValue / 500) * 500);
+        const axisLabels = [limit, -limit].map((value) => ({
+            value,
+            label: this.formatAxisAmount(register.currency, value),
+            y: value > 0 ? top : height - bottom,
+        }));
+        const left = Math.max(50, ...axisLabels.map((tick) => tick.label.length * 6.5 + 8));
+        const width = Math.max(360, left + 250 + right);
+        const plotWidth = width - left - right;
+        const plotHeight = height - top - bottom;
         const yFor = (value) => top + ((limit - value) / (2 * limit)) * plotHeight;
         const zeroY = yFor(0);
         const groupWidth = plotWidth / register.weeks.length;
@@ -131,6 +135,10 @@ export class CashAppDashboard extends Component {
         });
 
         return {
+            width,
+            axisLeft: left,
+            axisRight: width - right,
+            axisLabels,
             zeroY,
             bars,
             netPoints: bars.map((bar) => `${bar.center},${bar.netY}`).join(" "),
@@ -164,6 +172,14 @@ export class CashAppDashboard extends Component {
         return currency.position === "before"
             ? `${currency.symbol}${formatted}`
             : `${formatted} ${currency.symbol}`;
+    }
+
+    formatAxisAmount(currency, value) {
+        const amount = this.formatMoney(
+            { ...currency, decimal_places: 0 },
+            Math.abs(value)
+        );
+        return value < 0 ? `-${amount}` : amount;
     }
 
     createRegister() {
