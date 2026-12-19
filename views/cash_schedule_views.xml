@@ -80,7 +80,8 @@
                     <field name="currency_id" invisible="1"/>
                     <group>
                         <group string="Transaction">
-                            <field name="register_id"/>
+                            <!-- The schedule's company comes from the register being selected. -->
+                            <field name="register_id" domain="[]"/>
                             <field name="description"/>
                             <field name="account_id"/>
                             <field name="debit" string="Deposit"/>

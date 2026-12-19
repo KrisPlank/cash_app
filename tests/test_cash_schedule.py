@@ -59,6 +59,20 @@ class TestCashSchedule(TransactionCase):
         self.assertEqual(schedules.search(selected + domain), running)
         self.assertEqual(set(schedules.search(selected).ids), {running.id, paused.id})
 
+    def test_new_schedule_register_selector_finds_existing_register(self):
+        action = self.env.ref("cash_app.action_cash_register_schedules")
+        schedules = self.env["cash.register.schedule"].with_context(
+            {}, **safe_eval(action.context)
+        )
+        self.assertFalse(schedules.default_get(["register_id"]).get("register_id"))
+        view = schedules.get_view(
+            self.env.ref("cash_app.view_cash_register_schedule_form").id, "form"
+        )
+        form = etree.fromstring(view["arch"].encode())
+        register_field = form.xpath("//field[@name='register_id']")[0]
+        domain = safe_eval(register_field.get("domain"))
+        self.assertIn(self.register, self.env["cash.register"].search(domain))
+
     def test_calendar_frequencies_keep_original_day(self):
         cases = [
             ("daily", date(2024, 1, 31), date(2024, 2, 1)),
