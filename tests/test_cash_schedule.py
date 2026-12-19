@@ -5,7 +5,7 @@ from lxml import etree
 
 from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
 
@@ -72,6 +72,53 @@ class TestCashSchedule(TransactionCase):
         register_field = form.xpath("//field[@name='register_id']")[0]
         domain = safe_eval(register_field.get("domain"))
         self.assertIn(self.register, self.env["cash.register"].search(domain))
+
+    def test_schedule_form_populates_dates_and_saves(self):
+        start = date(2026, 1, 15)
+        new_start = date(2026, 2, 15)
+        default_form = Form(self.env["cash.register.schedule"])
+        today = fields.Date.context_today(self.env["cash.register.schedule"])
+        self.assertEqual(default_form.next_date, today)
+        self.assertEqual(default_form.next_run_date, today)
+        schedules = self.env["cash.register.schedule"].with_context(default_start_date=start)
+        form = Form(schedules)
+        self.assertEqual(form.next_date, start)
+        self.assertEqual(form.next_run_date, start)
+        form.register_id = self.register
+        form.description = "Scheduled bill"
+        form.account_id = self.category
+        form.credit = 20.0
+        form.start_date = new_start
+        self.assertEqual(form.next_date, new_start)
+        self.assertEqual(form.next_run_date, new_start)
+        schedule = form.save()
+        self.assertEqual(schedule.next_date, new_start)
+        self.assertEqual(schedule.next_run_date, new_start)
+
+    def test_default_start_date_is_used_for_server_created_schedule(self):
+        start = date(2026, 1, 15)
+        schedule = self.env["cash.register.schedule"].with_context(
+            default_start_date=start
+        ).create({
+            "register_id": self.register.id,
+            "description": "Scheduled bill",
+            "account_id": self.category.id,
+            "credit": 20.0,
+        })
+        self.assertEqual(schedule.start_date, start)
+        self.assertEqual(schedule.next_date, start)
+        self.assertEqual(schedule.next_run_date, start)
+
+    def test_opening_generated_schedule_keeps_advanced_dates(self):
+        start = date(2026, 1, 15)
+        schedule = self.make_schedule(frequency="monthly", start_date=start)
+        schedule._generate_due_transactions(start)
+        form = Form(schedule)
+        self.assertEqual(form.next_date, date(2026, 2, 15))
+        self.assertEqual(form.next_run_date, date(2026, 2, 15))
+        form.description = "Updated bill"
+        form.save()
+        self.assertEqual(schedule.next_date, date(2026, 2, 15))
 
     def test_dashboard_scheduled_totals_include_today_generated_and_pending(self):
         schedule = self.make_schedule(

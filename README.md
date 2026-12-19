@@ -44,8 +44,9 @@ in a reconciled Cash statement cannot be reset or deleted.
 Use **Scheduled Transactions** from the Cash menu or a register to create
 recurring draft transactions. When creating one from the menu, select an
 existing register from an allowed company. Choose a start date and a daily, weekly,
-monthly, quarterly, or yearly frequency. Leave the end date empty to run
-forever, or enter an inclusive end date. Monthly, quarterly, and yearly
+monthly, quarterly, or yearly frequency. The next recurring and transaction dates
+initially follow the start date. Leave the end date empty to run forever, or enter
+an inclusive end date. Monthly, quarterly, and yearly
 schedules use the last day of shorter months and return to the original day
 when possible. Add one or more **Additional Dates** within the schedule's
 start and end dates to generate drafts in addition to the recurring dates.

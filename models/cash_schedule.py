@@ -90,12 +90,32 @@ class CashRegisterSchedule(models.Model):
                 dates.append(schedule.next_date)
             schedule.next_run_date = min(dates) if dates else False
 
+    @api.model
+    def default_get(self, fields_list):
+        requested = list(fields_list)
+        if "next_date" in requested and "start_date" not in requested:
+            requested.append("start_date")
+        defaults = super().default_get(requested)
+        if "next_date" in fields_list:
+            defaults["next_date"] = defaults.get("start_date")
+        if "start_date" not in fields_list:
+            defaults.pop("start_date", None)
+        return defaults
+
+    @api.onchange("start_date")
+    def _onchange_start_date(self):
+        for schedule in self:
+            if not schedule.has_generated:
+                schedule.next_date = schedule.start_date
+
     @api.model_create_multi
     def create(self, vals_list):
         prepared = []
         for vals in vals_list:
             vals = dict(vals)
-            vals["next_date"] = vals.get("start_date") or fields.Date.context_today(self)
+            vals["next_date"] = vals.get("start_date") or self.default_get(["start_date"]).get(
+                "start_date"
+            )
             prepared.append(vals)
         return super().create(prepared)
 
