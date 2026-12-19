@@ -21,6 +21,7 @@ test("dashboard chart scales in 500-unit steps", () => {
     ]) {
         expect(chart(amount, 0, amount).axisLabels.map((tick) => tick.value)).toEqual([
             expected,
+            0,
             -expected,
         ]);
     }
@@ -28,7 +29,7 @@ test("dashboard chart scales in 500-unit steps", () => {
 
 test("dashboard chart accommodates withdrawals and net values", () => {
     const withdrawal = chart(0, 750, -750);
-    expect(withdrawal.axisLabels.map((tick) => tick.value)).toEqual([1000, -1000]);
+    expect(withdrawal.axisLabels.map((tick) => tick.value)).toEqual([1000, 0, -1000]);
     expect(withdrawal.bars[0].expense.y + withdrawal.bars[0].expense.height).toBe(
         113.25
     );
@@ -38,9 +39,22 @@ test("dashboard chart accommodates withdrawals and net values", () => {
 test("dashboard chart reserves space for its currency labels", () => {
     const result = chart(0, 0, 0);
     expect(result.axisLabels[0].label.includes("$")).toBe(true);
-    expect(result.axisLabels[1].label).toBe(`-${result.axisLabels[0].label}`);
+    expect(result.axisLabels[1].label).toBe(dashboard.formatAxisAmount(currency, 0));
+    expect(result.axisLabels[1].y).toBe(result.zeroY);
+    expect(result.axisLabels[2].label).toBe(`-${result.axisLabels[0].label}`);
     expect(result.axisLeft > 10).toBe(true);
     expect(result.bars[0].income.x > result.axisLeft).toBe(true);
+});
+
+test("dashboard plot frame matches the chart limits", () => {
+    const result = chart(500, 500, 0);
+    expect(result.plotTop).toBe(result.axisLabels[0].y);
+    expect(result.plotTop + result.plotHeight).toBe(result.axisLabels[2].y);
+    expect(result.bars[0].income.y).toBe(result.plotTop);
+    expect(result.bars[0].expense.y + result.bars[0].expense.height).toBe(
+        result.plotTop + result.plotHeight
+    );
+    expect(result.bars[0].expense.x + result.bars[0].width <= result.axisRight).toBe(true);
 });
 
 test("register cards stay in one horizontally scrollable row", () => {

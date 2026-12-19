@@ -85,16 +85,16 @@ export class CashAppDashboard extends Component {
             ])
         );
         const limit = Math.max(500, Math.ceil(largestValue / 500) * 500);
-        const axisLabels = [limit, -limit].map((value) => ({
+        const plotHeight = height - top - bottom;
+        const yFor = (value) => top + ((limit - value) / (2 * limit)) * plotHeight;
+        const axisLabels = [limit, 0, -limit].map((value) => ({
             value,
             label: this.formatAxisAmount(register.currency, value),
-            y: value > 0 ? top : height - bottom,
+            y: yFor(value),
         }));
         const left = Math.max(50, ...axisLabels.map((tick) => tick.label.length * 6.5 + 8));
         const width = Math.max(360, left + 250 + right);
         const plotWidth = width - left - right;
-        const plotHeight = height - top - bottom;
-        const yFor = (value) => top + ((limit - value) / (2 * limit)) * plotHeight;
         const zeroY = yFor(0);
         const groupWidth = plotWidth / register.weeks.length;
         const barWidth = Math.min(12, groupWidth * 0.25);
@@ -138,6 +138,8 @@ export class CashAppDashboard extends Component {
             width,
             axisLeft: left,
             axisRight: width - right,
+            plotTop: top,
+            plotHeight,
             axisLabels,
             zeroY,
             bars,

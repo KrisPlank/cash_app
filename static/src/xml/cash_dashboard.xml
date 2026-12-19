@@ -80,6 +80,11 @@
                                             <title t-esc="week.netTitle"/>
                                         </circle>
                                     </t>
+                                    <rect class="o_cash_dashboard_plot_border"
+                                          t-att-x="register.chart.axisLeft"
+                                          t-att-y="register.chart.plotTop"
+                                          t-att-width="register.chart.axisRight - register.chart.axisLeft"
+                                          t-att-height="register.chart.plotHeight"/>
                                 </svg>
                                 <div class="o_cash_dashboard_legend">
                                     <span><i class="o_cash_dashboard_legend_income"/>Income</span>
@@ -182,6 +187,11 @@
                                         <title t-esc="month.netTitle"/>
                                     </circle>
                                 </t>
+                                <rect class="o_cash_dashboard_plot_border"
+                                      t-att-x="state.scheduled.chart.axisLeft"
+                                      t-att-y="state.scheduled.chart.plotTop"
+                                      t-att-width="state.scheduled.chart.axisRight - state.scheduled.chart.axisLeft"
+                                      t-att-height="state.scheduled.chart.plotHeight"/>
                             </svg>
                             <div class="o_cash_dashboard_legend">
                                 <span><i class="o_cash_dashboard_legend_income"/>Deposits</span>

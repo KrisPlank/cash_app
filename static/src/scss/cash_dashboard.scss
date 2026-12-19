@@ -154,9 +154,15 @@
     width: 100%;
 }
 
-.o_cash_dashboard_zero_axis {
+.o_cash_dashboard_zero_axis,
+.o_cash_dashboard_plot_border {
     stroke: #cbd5df;
     stroke-width: 1;
+}
+
+.o_cash_dashboard_plot_border {
+    fill: none;
+    pointer-events: none;
 }
 
 .o_cash_dashboard_income_bar {
@@ -181,13 +187,9 @@
     stroke-width: 2;
 }
 
-.o_cash_dashboard_week_label {
-    fill: #6c757d;
-    font-size: 10px;
-}
-
+.o_cash_dashboard_week_label,
 .o_cash_dashboard_axis_label {
-    fill: var(--bs-body-color);
+    fill: #6c757d;
     font-size: 10px;
 }
 
