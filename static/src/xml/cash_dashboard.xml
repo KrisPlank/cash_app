@@ -110,6 +110,52 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <div class="o_cash_dashboard_chart_heading">
+                                <span>Six-Month Forecast</span>
+                                <small>Pending schedules</small>
+                            </div>
+                            <svg class="o_cash_dashboard_chart" viewBox="0 0 360 160"
+                                 role="img"
+                                 aria-label="Six-month forecast of scheduled deposits, withdrawals and net">
+                                <line class="o_cash_dashboard_zero_axis"
+                                      x1="10" t-att-y1="state.scheduled.chart.zeroY"
+                                      x2="350" t-att-y2="state.scheduled.chart.zeroY"/>
+                                <t t-foreach="state.scheduled.chart.bars" t-as="month"
+                                   t-key="month.key">
+                                    <rect class="o_cash_dashboard_income_bar"
+                                          t-att-x="month.income.x"
+                                          t-att-y="month.income.y"
+                                          t-att-width="month.width"
+                                          t-att-height="month.income.height">
+                                        <title t-esc="month.income.title"/>
+                                    </rect>
+                                    <rect class="o_cash_dashboard_expense_bar"
+                                          t-att-x="month.expense.x"
+                                          t-att-y="month.expense.y"
+                                          t-att-width="month.width"
+                                          t-att-height="month.expense.height">
+                                        <title t-esc="month.expense.title"/>
+                                    </rect>
+                                    <text class="o_cash_dashboard_week_label"
+                                          t-att-x="month.center" y="154"
+                                          text-anchor="middle" t-esc="month.label"/>
+                                </t>
+                                <polyline class="o_cash_dashboard_net_line"
+                                          t-att-points="state.scheduled.chart.netPoints"/>
+                                <t t-foreach="state.scheduled.chart.bars" t-as="month"
+                                   t-key="month.key">
+                                    <circle class="o_cash_dashboard_net_point"
+                                            t-att-cx="month.center"
+                                            t-att-cy="month.netY" r="3">
+                                        <title t-esc="month.netTitle"/>
+                                    </circle>
+                                </t>
+                            </svg>
+                            <div class="o_cash_dashboard_legend">
+                                <span><i class="o_cash_dashboard_legend_income"/>Deposits</span>
+                                <span><i class="o_cash_dashboard_legend_expense"/>Withdrawals</span>
+                                <span><i class="o_cash_dashboard_legend_net"/>Net</span>
+                            </div>
                         </div>
                     </section>
                 </div>

@@ -66,6 +66,10 @@ exchange rates for the transaction's company. Generated transactions continue
 to count after their schedule is deleted, provided they are not themselves
 deleted. Transactions whose schedules were deleted before this feature was
 installed cannot be identified as scheduled transactions.
+The card's six-month graph projects ungenerated deposits, withdrawals, and net
+amounts from running schedules for the current month and next five months.
+The current month includes overdue, ungenerated occurrences. The same
+currency conversion applies.
 
 Odoo checks schedules hourly using the creating user's time zone as it was
 when the schedule was created (UTC if none is set). Missed dates are caught up

@@ -1,5 +1,7 @@
 from datetime import datetime, time, timedelta
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -90,6 +92,12 @@ class CashAppDashboard(models.Model):
             key: {"count": 0, "debit": 0.0, "credit": 0.0}
             for key in ("completed_month", *periods)
         }
+        forecast = [
+            {"start": fields.Date.to_string(month_start + relativedelta(months=index)),
+             "debit": 0.0, "credit": 0.0}
+            for index in range(6)
+        ]
+        forecast_end = month_start + relativedelta(months=6) - timedelta(days=1)
 
         def add(key, record, count=1):
             totals[key]["count"] += count
@@ -98,18 +106,30 @@ class CashAppDashboard(models.Model):
                     record[field], currency, record.company_id, today, round=False
                 )
 
+        start = min(start for start, _ in periods.values())
+        end = max(forecast_end, *(end for _, end in periods.values()))
         schedules = self.env["cash.register.schedule"].search([
             ("state", "=", "running"),
-            ("next_run_date", "<=", max(end for _, end in periods.values())),
+            ("next_run_date", "<=", end),
         ])
-        start = min(start for start, _ in periods.values())
-        end = max(end for _, end in periods.values())
         for schedule in schedules:
             dates = schedule._calendar_occurrence_dates(start, end)
             for key, (period_start, period_end) in periods.items():
                 count = sum(period_start <= day <= period_end for day in dates)
                 if count:
                     add(key, schedule, count)
+            forecast_dates = [day for day in dates if month_start <= day <= forecast_end]
+            if forecast_dates:
+                amounts = {
+                    field: schedule.currency_id._convert(
+                        schedule[field], currency, schedule.company_id, today, round=False
+                    )
+                    for field in ("debit", "credit")
+                }
+                for day in forecast_dates:
+                    index = (day.year - today.year) * 12 + day.month - today.month
+                    for field in ("debit", "credit"):
+                        forecast[index][field] += amounts[field]
 
         # Search a UTC window wide enough to cover any local time zone.
         generated = self.env["cash.register.transaction"].search([
@@ -133,6 +153,7 @@ class CashAppDashboard(models.Model):
                 "decimal_places": currency.decimal_places,
             },
             "totals": totals,
+            "forecast": forecast,
         }
 
     def action_open_journals(self):

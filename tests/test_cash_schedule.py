@@ -118,6 +118,42 @@ class TestCashSchedule(TransactionCase):
         self.assertEqual(totals["month"]["count"], 1)
         self.assertEqual(totals["year"]["count"], 1)
 
+    def test_dashboard_forecast_projects_six_months_across_year_end(self):
+        self.make_schedule(
+            frequency="monthly",
+            start_date=date(2024, 10, 25),
+            end_date=date(2025, 4, 25),
+            additional_date_ids=[
+                Command.create({"date": date(2025, 1, 10)}),
+                Command.create({"date": date(2025, 1, 25)}),
+            ],
+        )
+        self.make_schedule(
+            frequency="monthly", start_date=date(2025, 4, 1),
+            end_date=date(2025, 4, 1), debit=10.0, credit=0.0,
+        )
+        self.make_schedule(frequency="monthly", start_date=date(2025, 5, 1))
+        paused = self.make_schedule(
+            frequency="monthly", start_date=date(2024, 11, 1), credit=100.0,
+        )
+        paused.action_pause()
+        completed = self.make_schedule(
+            frequency="daily", start_date=date(2024, 11, 19),
+            end_date=date(2024, 11, 19), credit=900.0,
+        )
+        completed._generate_due_transactions(date(2024, 11, 19))
+
+        forecast = self.env["cash.app.dashboard"]._get_scheduled_summary(
+            date(2024, 11, 20)
+        )["forecast"]
+        self.assertEqual(
+            [month["start"] for month in forecast],
+            ["2024-11-01", "2024-12-01", "2025-01-01",
+             "2025-02-01", "2025-03-01", "2025-04-01"],
+        )
+        self.assertEqual([month["credit"] for month in forecast], [20, 20, 40, 20, 20, 20])
+        self.assertEqual([month["debit"] for month in forecast], [0, 0, 0, 0, 0, 10])
+
     def test_dashboard_keeps_generated_transactions_after_schedule_deletion(self):
         dashboard = self.env["cash.app.dashboard"].with_context(tz="UTC")
         today = fields.Date.context_today(dashboard)

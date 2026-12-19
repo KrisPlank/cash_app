@@ -21,7 +21,27 @@ export class CashAppDashboard extends Component {
                 ...register,
                 chart: this.buildChart(register),
             }));
-            this.state.scheduled = result.scheduled;
+            const scheduled = result.scheduled;
+            this.state.scheduled = {
+                ...scheduled,
+                chart: this.buildChart(
+                    {
+                        currency: scheduled.currency,
+                        weeks: scheduled.forecast.map((month) => ({
+                            start: month.start,
+                            income: month.debit,
+                            expense: month.credit,
+                            net: month.debit - month.credit,
+                        })),
+                    },
+                    (dateString) => this.formatMonth(dateString),
+                    {
+                        income: _t("deposits"),
+                        expense: _t("withdrawals"),
+                        net: _t("net (deposits - withdrawals)"),
+                    }
+                ),
+            };
         });
     }
 
@@ -36,7 +56,15 @@ export class CashAppDashboard extends Component {
         ];
     }
 
-    buildChart(register) {
+    buildChart(
+        register,
+        formatLabel = (dateString) => this.formatWeekStart(dateString),
+        labels = {
+            income: _t("income"),
+            expense: _t("expenses"),
+            net: _t("net (income - expenses)"),
+        }
+    ) {
         const width = 360;
         const height = 160;
         const left = 10;
@@ -63,7 +91,7 @@ export class CashAppDashboard extends Component {
             const center = left + groupWidth * (index + 0.5);
             const incomeY = yFor(week.income);
             const expenseY = yFor(-week.expense);
-            const label = this.formatWeekStart(week.start);
+            const label = formatLabel(week.start);
             return {
                 key: week.start,
                 label,
@@ -74,7 +102,7 @@ export class CashAppDashboard extends Component {
                     x: center - barWidth - 1,
                     y: incomeY,
                     height: zeroY - incomeY,
-                    title: `${label} income: ${this.formatMoney(
+                    title: `${label} ${labels.income}: ${this.formatMoney(
                         register.currency,
                         week.income
                     )}`,
@@ -83,12 +111,12 @@ export class CashAppDashboard extends Component {
                     x: center + 1,
                     y: zeroY,
                     height: expenseY - zeroY,
-                    title: `${label} expenses: ${this.formatMoney(
+                    title: `${label} ${labels.expense}: ${this.formatMoney(
                         register.currency,
                         week.expense
                     )}`,
                 },
-                netTitle: `${label} net (income - expenses): ${this.formatMoney(
+                netTitle: `${label} ${labels.net}: ${this.formatMoney(
                     register.currency,
                     week.net
                 )}`,
@@ -108,6 +136,14 @@ export class CashAppDashboard extends Component {
             month: "short",
             day: "numeric",
         }).format(new Date(year, month - 1, day));
+    }
+
+    formatMonth(dateString) {
+        const [year, month] = dateString.split("-").map(Number);
+        return new Intl.DateTimeFormat(undefined, {
+            month: "short",
+            year: "2-digit",
+        }).format(new Date(year, month - 1, 1));
     }
 
     formatMoney(currency, value) {
