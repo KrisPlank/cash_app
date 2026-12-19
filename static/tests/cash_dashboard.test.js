@@ -4,11 +4,11 @@ import { CashAppDashboard } from "@cash_app/js/cash_dashboard";
 const dashboard = Object.create(CashAppDashboard.prototype);
 const currency = { symbol: "$", position: "before", decimal_places: 2 };
 
-function chart(income, expense, net) {
+function chart(income, expense, net, axisStep) {
     return dashboard.buildChart({
         currency,
         weeks: [{ start: "2025-01-01", income, expense, net }],
-    });
+    }, undefined, undefined, axisStep);
 }
 
 test("dashboard chart scales in 500-unit steps", () => {
@@ -25,6 +25,24 @@ test("dashboard chart scales in 500-unit steps", () => {
             -expected,
         ]);
     }
+});
+
+test("scheduled dashboard chart scales in 50-unit steps", () => {
+    for (const [amount, expected] of [
+        [0, 50],
+        [50, 50],
+        [50.01, 100],
+        [100, 100],
+        [100.01, 150],
+    ]) {
+        expect(chart(amount, 0, amount, 50).axisLabels.map((tick) => tick.value)).toEqual([
+            expected,
+            0,
+            -expected,
+        ]);
+    }
+    expect(chart(0, 75, -75, 50).axisLabels[0].value).toBe(100);
+    expect(chart(0, 0, -100.01, 50).axisLabels[0].value).toBe(150);
 });
 
 test("dashboard chart accommodates withdrawals and net values", () => {

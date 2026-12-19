@@ -18,8 +18,8 @@ single horizontally scrollable row above the Scheduled Transactions and Create
 Register cards. Each chart shows posted
 transactions by Monday-starting week, with net cash flow calculated as income
 minus expenses. Both dashboard charts have an outlined plot area, a zero label,
-and symmetric top and bottom axis labels, starting at +/-500 and increasing
-in 500-unit steps as needed.
+and symmetric top and bottom axis labels. Register charts scale in 500-unit
+steps; the Scheduled Transactions chart scales in 50-unit steps.
 Use **Open Register** to go directly to a register or select
 **Dashboard** from the Cash menu to return to the dashboard at any time.
 Each register card's **Pending Validation** link counts all of that register's

@@ -46,7 +46,8 @@ export class CashAppDashboard extends Component {
                         income: _t("deposits"),
                         expense: _t("withdrawals"),
                         net: _t("net (deposits - withdrawals)"),
-                    }
+                    },
+                    50
                 ),
             };
         });
@@ -70,7 +71,8 @@ export class CashAppDashboard extends Component {
             income: _t("income"),
             expense: _t("expenses"),
             net: _t("net (income - expenses)"),
-        }
+        },
+        axisStep = 500
     ) {
         const height = 160;
         const right = 10;
@@ -84,7 +86,7 @@ export class CashAppDashboard extends Component {
                 Math.abs(week.net),
             ])
         );
-        const limit = Math.max(500, Math.ceil(largestValue / 500) * 500);
+        const limit = Math.max(axisStep, Math.ceil(largestValue / axisStep) * axisStep);
         const plotHeight = height - top - bottom;
         const yFor = (value) => top + ((limit - value) / (2 * limit)) * plotHeight;
         const axisLabels = [limit, 0, -limit].map((value) => ({
