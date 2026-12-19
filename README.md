@@ -33,6 +33,36 @@ reconciliation links on that entry. This may reopen linked invoices or payments,
 and Odoo accounting lock dates can prevent the operation. Transactions included
 in a reconciled Cash statement cannot be reset or deleted.
 
+Use **Scheduled Transactions** from the Cash menu or a register to create
+recurring draft transactions. Choose a start date and a daily, weekly,
+monthly, quarterly, or yearly frequency. Leave the end date empty to run
+forever, or enter an inclusive end date. Monthly, quarterly, and yearly
+schedules use the last day of shorter months and return to the original day
+when possible. Add one or more **Additional Dates** within the schedule's
+start and end dates to generate drafts in addition to the recurring dates.
+A date matching a recurring occurrence generates only one draft. Processed
+additional dates are retained and cannot be changed or deleted.
+Switch between list, kanban, and calendar views in Scheduled Transactions.
+The search bar initially filters to active (running) schedules. Remove the
+**Active** filter to include paused, completed, and attention-needed schedules;
+the register filter can also be removed when opening from a register. List and
+kanban views offer Group By controls.
+The calendar projects upcoming recurring and additional dates from today
+through two years ahead; each entry opens its schedule. Paused and
+attention-needed schedules are labeled and shown as projections, not promises
+that a transaction will be generated. Completed schedules have no future
+occurrences unless their end date has been extended. Calendar entries cannot
+be dragged and viewing them does not create transactions.
+
+Odoo checks schedules hourly using the creating user's time zone as it was
+when the schedule was created (UTC if none is set). Missed dates are caught up
+in batches of up to 30 occurrences per schedule per run. Generated transactions
+remain drafts until posted. Pause a schedule to stop generating drafts; resume
+it to catch up. The start date and frequency cannot be changed after the first
+transaction is generated. A schedule that fails is marked **Needs Attention**:
+review its error, correct the cause, and resume it. Deleting a schedule does
+not delete previously generated transactions.
+
 Statement reconciliation is app-only: it tracks selected posted transactions
 against a statement ending balance but does not create Odoo-native bank statement
 or reconciliation records. Configure the register's opening balance before

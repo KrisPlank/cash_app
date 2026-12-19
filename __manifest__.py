@@ -9,12 +9,15 @@
         "security/cash_app_security.xml",
         "security/ir.model.access.csv",
         "views/cash_register_views.xml",
+        "views/cash_schedule_views.xml",
         "views/cash_app_dashboard_views.xml",
         "views/cash_app_menu.xml",
+        "data/cash_schedule_cron.xml",
     ],
     "assets": {
         "web.assets_backend": [
             "cash_app/static/src/js/cash_dashboard.js",
+            "cash_app/static/src/js/cash_schedule_calendar.js",
             "cash_app/static/src/js/description_autocomplete.js",
             "cash_app/static/src/scss/cash_dashboard.scss",
             "cash_app/static/src/scss/description_autocomplete.scss",

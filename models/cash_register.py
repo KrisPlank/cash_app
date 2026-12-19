@@ -242,6 +242,16 @@ class CashRegister(models.Model):
         }
         return action
 
+    def action_open_schedules(self):
+        self.ensure_one()
+        action = self.env.ref("cash_app.action_cash_register_schedules").read()[0]
+        action["context"] = {
+            "default_register_id": self.id,
+            "search_default_register_id": self.id,
+            "search_default_running": 1,
+        }
+        return action
+
     def action_new_statement(self):
         self.ensure_one()
         return {

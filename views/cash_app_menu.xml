@@ -12,6 +12,9 @@
     <menuitem id="menu_cash_app_transactions" name="Transactions"
               parent="menu_cash_app_root" action="action_cash_register_transactions"
               sequence="15" groups="account.group_account_user"/>
+    <menuitem id="menu_cash_app_schedules" name="Scheduled Transactions"
+              parent="menu_cash_app_root" action="action_cash_register_schedules"
+              sequence="17" groups="account.group_account_user"/>
     <menuitem id="menu_cash_app_statements" name="Statement Reconciliations"
               parent="menu_cash_app_root" action="action_cash_register_statements"
               sequence="20" groups="account.group_account_user"/>

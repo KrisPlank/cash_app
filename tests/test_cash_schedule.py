@@ -1,0 +1,249 @@
+from datetime import date, timedelta
+from unittest.mock import patch
+
+from lxml import etree
+
+from odoo import Command, fields
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import TransactionCase, tagged
+from odoo.tools.safe_eval import safe_eval
+
+
+@tagged("post_install", "-at_install")
+class TestCashSchedule(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        accounts = cls.env["account.account"].create([
+            {"name": "Schedule Bank", "code": "987611", "account_type": "asset_cash"},
+            {"name": "Schedule Category", "code": "987612", "account_type": "expense"},
+        ])
+        journal = cls.env["account.journal"].create({
+            "name": "Schedule Bank",
+            "code": "CSCH",
+            "type": "bank",
+            "default_account_id": accounts[0].id,
+        })
+        cls.register = cls.env["cash.register"].create({"journal_id": journal.id})
+        cls.category = accounts[1]
+
+    def make_schedule(self, **values):
+        return self.env["cash.register.schedule"].create({
+            "register_id": self.register.id,
+            "description": "Scheduled bill",
+            "account_id": self.category.id,
+            "credit": 20.0,
+            **values,
+        })
+
+    def test_schedule_actions_default_to_removable_active_filter(self):
+        running = self.make_schedule()
+        paused = self.make_schedule()
+        paused.action_pause()
+        action = self.env.ref("cash_app.action_cash_register_schedules")
+        register_action = self.register.action_open_schedules()
+        self.assertEqual(safe_eval(action.context)["search_default_running"], 1)
+        self.assertEqual(register_action["context"]["search_default_running"], 1)
+        self.assertEqual(
+            register_action["context"]["search_default_register_id"], self.register.id
+        )
+        self.assertIn(action.domain, (False, None, "[]"))
+        self.assertIn(register_action.get("domain"), (False, None, [], "[]"))
+
+        view = self.env.ref("cash_app.view_cash_register_schedule_search")
+        search = etree.fromstring(view.arch_db.encode())
+        active = search.xpath("./filter[@name='running']")[0]
+        domain = safe_eval(active.get("domain"))
+        schedules = self.env["cash.register.schedule"]
+        selected = [("id", "in", (running | paused).ids)]
+        self.assertEqual(schedules.search(selected + domain), running)
+        self.assertEqual(set(schedules.search(selected).ids), {running.id, paused.id})
+
+    def test_calendar_frequencies_keep_original_day(self):
+        cases = [
+            ("daily", date(2024, 1, 31), date(2024, 2, 1)),
+            ("weekly", date(2024, 1, 31), date(2024, 2, 7)),
+            ("monthly", date(2024, 1, 31), date(2024, 2, 29)),
+            ("quarterly", date(2024, 1, 31), date(2024, 4, 30)),
+            ("yearly", date(2024, 2, 29), date(2025, 2, 28)),
+        ]
+        for frequency, start, expected in cases:
+            schedule = self.make_schedule(frequency=frequency, start_date=start)
+            self.assertEqual(schedule._next_occurrence(), expected)
+
+        monthly = self.make_schedule(frequency="monthly", start_date=date(2024, 1, 31))
+        monthly.write({"next_date": date(2024, 2, 29)})
+        self.assertEqual(monthly._next_occurrence(), date(2024, 3, 31))
+        yearly = self.make_schedule(frequency="yearly", start_date=date(2024, 2, 29))
+        yearly.write({"next_date": date(2027, 2, 28)})
+        self.assertEqual(yearly._next_occurrence(), date(2028, 2, 29))
+
+    def test_catch_up_creates_drafts_once_through_inclusive_end(self):
+        schedule = self.make_schedule(
+            frequency="monthly",
+            start_date=date(2024, 1, 31),
+            end_date=date(2024, 4, 30),
+        )
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 5, 10)), 4)
+        transactions = self.env["cash.register.transaction"].search(
+            [("schedule_id", "=", schedule.id)], order="date, id"
+        )
+        self.assertEqual(
+            transactions.mapped("date"),
+            [date(2024, 1, 31), date(2024, 2, 29), date(2024, 3, 31), date(2024, 4, 30)],
+        )
+        self.assertEqual(set(transactions.mapped("state")), {"draft"})
+        self.assertEqual(schedule.state, "completed")
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 5, 10)), 0)
+
+    def test_pause_resume_and_bounded_catch_up(self):
+        schedule = self.make_schedule(frequency="daily", start_date=date(2024, 1, 1))
+        schedule.action_pause()
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 2, 1)), 0)
+        schedule.action_resume()
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 2, 1), limit=2), 2)
+        self.assertEqual(schedule.next_date, date(2024, 1, 3))
+        self.assertEqual(schedule.state, "running")
+
+    def test_schedule_validation_and_recurrence_lock(self):
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self.make_schedule(
+                start_date=date(2024, 2, 1), end_date=date(2024, 1, 31)
+            )
+        schedule = self.make_schedule(frequency="monthly", start_date=date(2024, 1, 31))
+        schedule._generate_due_transactions(date(2024, 1, 31))
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            schedule.write({"frequency": "weekly"})
+
+    def test_extra_dates_merge_with_recurring_dates_and_end(self):
+        schedule = self.make_schedule(
+            frequency="monthly",
+            start_date=date(2024, 1, 31),
+            end_date=date(2024, 5, 15),
+            additional_date_ids=[
+                Command.create({"date": date(2024, 2, 10)}),
+                Command.create({"date": date(2024, 2, 29)}),
+                Command.create({"date": date(2024, 5, 10)}),
+            ],
+        )
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 4, 30)), 5)
+        self.assertEqual(schedule.state, "running")
+        self.assertEqual(schedule.next_run_date, date(2024, 5, 10))
+        due_schedules = self.env["cash.register.schedule"].search([
+            ("id", "=", schedule.id),
+            ("state", "=", "running"),
+            ("next_run_date", "<=", date(2024, 5, 10)),
+        ])
+        self.assertEqual(due_schedules, schedule)
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 5, 15)), 1)
+        transactions = self.env["cash.register.transaction"].search(
+            [("schedule_id", "=", schedule.id)], order="date, id"
+        )
+        self.assertEqual(
+            transactions.mapped("date"),
+            [
+                date(2024, 1, 31), date(2024, 2, 10), date(2024, 2, 29),
+                date(2024, 3, 31), date(2024, 4, 30), date(2024, 5, 10),
+            ],
+        )
+        self.assertEqual(schedule.state, "completed")
+        self.assertTrue(all(schedule.additional_date_ids.mapped("processed")))
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 5, 15)), 0)
+
+    def test_extra_date_added_after_completion_and_past_regular_date(self):
+        schedule = self.make_schedule(
+            frequency="monthly",
+            start_date=date(2024, 1, 1),
+            end_date=date(2024, 1, 20),
+        )
+        schedule._generate_due_transactions(date(2024, 1, 1))
+        self.assertEqual(schedule.state, "completed")
+        self.env["cash.register.schedule.date"].create({
+            "schedule_id": schedule.id, "date": date(2024, 1, 1)
+        })
+        self.assertEqual(schedule.state, "completed")
+        self.assertTrue(schedule.additional_date_ids.processed)
+        extra = self.env["cash.register.schedule.date"].create({
+            "schedule_id": schedule.id, "date": date(2024, 1, 10)
+        })
+        self.assertEqual(schedule.state, "running")
+        self.assertEqual(schedule.next_run_date, date(2024, 1, 10))
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 1, 20)), 1)
+        self.assertTrue(extra.processed)
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            extra.unlink()
+
+    def test_extra_dates_must_be_within_schedule_dates(self):
+        schedule = self.make_schedule(
+            start_date=date(2024, 1, 1),
+            end_date=date(2024, 1, 31),
+        )
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self.env["cash.register.schedule.date"].create({
+                "schedule_id": schedule.id, "date": date(2024, 2, 1)
+            })
+        self.env["cash.register.schedule.date"].create({
+            "schedule_id": schedule.id, "date": date(2024, 1, 25)
+        })
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            schedule.write({"end_date": date(2024, 1, 20)})
+
+    def test_extra_date_does_not_resume_a_paused_schedule(self):
+        schedule = self.make_schedule(
+            frequency="monthly", start_date=date(2024, 1, 1)
+        )
+        schedule.action_pause()
+        self.env["cash.register.schedule.date"].create({
+            "schedule_id": schedule.id, "date": date(2024, 1, 10)
+        })
+        self.assertEqual(schedule.state, "paused")
+        self.assertEqual(schedule._generate_due_transactions(date(2024, 2, 1)), 0)
+
+    def test_calendar_projects_recurring_and_extra_dates_without_duplicates(self):
+        schedule = self.make_schedule(
+            frequency="monthly",
+            start_date=date(2024, 1, 31),
+            end_date=date(2024, 4, 30),
+            additional_date_ids=[
+                Command.create({"date": date(2024, 2, 29)}),
+                Command.create({"date": date(2024, 3, 10)}),
+            ],
+        )
+        self.assertEqual(
+            schedule._calendar_occurrence_dates(date(2024, 2, 15), date(2024, 5, 1)),
+            [date(2024, 2, 29), date(2024, 3, 10), date(2024, 3, 31), date(2024, 4, 30)],
+        )
+        schedule._generate_due_transactions(date(2024, 2, 29))
+        self.assertEqual(
+            schedule._calendar_occurrence_dates(date(2024, 2, 15), date(2024, 3, 31)),
+            [date(2024, 3, 10), date(2024, 3, 31)],
+        )
+
+    def test_calendar_limits_projection_to_two_years(self):
+        schedule = self.make_schedule(
+            frequency="daily", start_date=date(2023, 1, 1)
+        )
+        with patch.object(fields.Date, "context_today", return_value=date(2024, 1, 1)):
+            occurrences = schedule.get_calendar_occurrences("2023-01-01", "2027-01-01")
+        self.assertEqual(occurrences[0]["date"], "2024-01-01")
+        self.assertEqual(occurrences[-1]["date"], "2026-01-01")
+        self.assertEqual(len(occurrences), 732)
+        self.assertTrue(all(item["schedule_id"] == schedule.id for item in occurrences))
+
+    def test_calendar_projects_weekly_quarterly_and_leap_year_schedules(self):
+        cases = [
+            ("weekly", date(2024, 1, 31), date(2024, 2, 14),
+             [date(2024, 2, 7), date(2024, 2, 14)]),
+            ("quarterly", date(2024, 1, 31), date(2024, 10, 31),
+             [date(2024, 4, 30), date(2024, 7, 31), date(2024, 10, 31)]),
+            ("yearly", date(2024, 2, 29), date(2028, 2, 29),
+             [date(2025, 2, 28), date(2026, 2, 28), date(2027, 2, 28), date(2028, 2, 29)]),
+        ]
+        for frequency, start, end, expected in cases:
+            with self.subTest(frequency=frequency):
+                schedule = self.make_schedule(frequency=frequency, start_date=start)
+                schedule.action_pause()
+                self.assertEqual(
+                    schedule._calendar_occurrence_dates(start + timedelta(days=1), end),
+                    expected,
+                )

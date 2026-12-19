@@ -4,3 +4,5 @@ access_cash_register_transaction_user,cash.register.transaction user,model_cash_
 access_cash_register_statement_user,cash.register.statement user,model_cash_register_statement,account.group_account_user,1,1,1,1
 access_cash_register_statement_line_user,cash.register.statement.line user,model_cash_register_statement_line,account.group_account_user,1,1,1,1
 access_cash_app_dashboard_user,cash.app.dashboard user,model_cash_app_dashboard,account.group_account_user,1,0,0,0
+access_cash_register_schedule_user,cash.register.schedule user,model_cash_register_schedule,account.group_account_user,1,1,1,1
+access_cash_register_schedule_date_user,cash.register.schedule.date user,model_cash_register_schedule_date,account.group_account_user,1,1,1,1

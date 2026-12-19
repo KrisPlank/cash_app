@@ -21,6 +21,8 @@
                     <button name="action_open_transactions" type="object"
                             string="Search Transactions"
                             help="Open the searchable transaction list with filters and grouping."/>
+                    <button name="action_open_schedules" type="object"
+                            string="Scheduled Transactions"/>
                     <button name="action_new_statement" type="object"
                             string="Reconcile Statement" class="btn-primary"/>
                     <button name="action_new_transaction" type="object"
@@ -176,6 +178,7 @@
                             <field name="credit" string="Withdrawal" readonly="state != 'draft'"/>
                             <field name="balance" readonly="1"/>
                             <field name="is_reconciled" string="R" widget="boolean" readonly="1"/>
+                            <field name="schedule_id" readonly="1" invisible="not schedule_id"/>
                             <field name="move_id" readonly="1" invisible="not move_id"/>
                         </group>
                     </group>

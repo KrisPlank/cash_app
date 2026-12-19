@@ -1,0 +1,151 @@
+<odoo>
+    <record id="view_cash_register_schedule_list" model="ir.ui.view">
+        <field name="name">cash.register.schedule.list</field>
+        <field name="model">cash.register.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Scheduled Transactions" decoration-danger="state == 'error'">
+                <field name="description"/>
+                <field name="register_id"/>
+                <field name="account_id"/>
+                <field name="debit" string="Deposit"/>
+                <field name="credit" string="Withdrawal"/>
+                <field name="frequency"/>
+                <field name="next_run_date"/>
+                <field name="end_date"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'running'"
+                       decoration-warning="state == 'paused'"
+                       decoration-danger="state == 'error'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_cash_register_schedule_kanban" model="ir.ui.view">
+        <field name="name">cash.register.schedule.kanban</field>
+        <field name="model">cash.register.schedule</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <strong><field name="description"/></strong>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'running'"
+                                   decoration-warning="state == 'paused'"
+                                   decoration-danger="state == 'error'"/>
+                        </div>
+                        <div class="mt-2"><field name="register_id"/></div>
+                        <div><field name="account_id"/></div>
+                        <div class="mt-2">
+                            <span>Deposit: </span><field name="debit" widget="monetary"/>
+                            <span class="ms-2">Withdrawal: </span><field name="credit" widget="monetary"/>
+                        </div>
+                        <div class="mt-2">
+                            <span>Frequency: </span><field name="frequency"/>
+                        </div>
+                        <div><span>Next transaction: </span><field name="next_run_date"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_cash_register_schedule_calendar" model="ir.ui.view">
+        <field name="name">cash.register.schedule.calendar</field>
+        <field name="model">cash.register.schedule</field>
+        <field name="arch" type="xml">
+            <calendar string="Scheduled Transactions" date_start="next_run_date"
+                      color="register_id" mode="month" create="0" edit="0" delete="0"
+                      js_class="cash_schedule_occurrence_calendar">
+                <field name="description"/>
+                <field name="register_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_cash_register_schedule_form" model="ir.ui.view">
+        <field name="name">cash.register.schedule.form</field>
+        <field name="model">cash.register.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Scheduled Transaction">
+                <header>
+                    <button name="action_pause" type="object" string="Pause"
+                            invisible="state != 'running'"/>
+                    <button name="action_resume" type="object" string="Resume"
+                            class="btn-primary" invisible="state == 'running'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="has_generated" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group string="Transaction">
+                            <field name="register_id"/>
+                            <field name="description"/>
+                            <field name="account_id"/>
+                            <field name="debit" string="Deposit"/>
+                            <field name="credit" string="Withdrawal"/>
+                        </group>
+                        <group string="Schedule">
+                            <field name="frequency" readonly="has_generated"/>
+                            <field name="start_date" readonly="has_generated"/>
+                            <field name="end_date" placeholder="Leave empty to run forever"/>
+                            <field name="next_run_date" readonly="1"/>
+                            <field name="next_date" readonly="1"/>
+                            <field name="timezone" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Additional Dates"/>
+                    <p>Add extra dates within the schedule's start and end dates.
+                       A date matching a recurring occurrence generates only one draft.</p>
+                    <field name="additional_date_ids">
+                        <list editable="bottom">
+                            <field name="date" readonly="processed"/>
+                            <field name="processed" string="Processed" readonly="1"/>
+                        </list>
+                    </field>
+                    <group string="Scheduling Error" invisible="not last_error">
+                        <field name="last_error" readonly="1" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_cash_register_schedule_search" model="ir.ui.view">
+        <field name="name">cash.register.schedule.search</field>
+        <field name="model">cash.register.schedule</field>
+        <field name="arch" type="xml">
+            <search string="Scheduled Transactions">
+                <field name="description"/>
+                <field name="register_id"/>
+                <field name="account_id"/>
+                <field name="frequency"/>
+                <field name="next_run_date"/>
+                <field name="state"/>
+                <separator/>
+                <filter name="running" string="Active" domain="[('state', '=', 'running')]"/>
+                <filter name="paused" string="Paused" domain="[('state', '=', 'paused')]"/>
+                <filter name="completed" string="Completed" domain="[('state', '=', 'completed')]"/>
+                <filter name="needs_attention" string="Needs Attention" domain="[('state', '=', 'error')]"/>
+                <group>
+                    <filter name="group_by_register" string="Register"
+                            context="{'group_by': 'register_id'}"/>
+                    <filter name="group_by_account" string="Account"
+                            context="{'group_by': 'account_id'}"/>
+                    <filter name="group_by_frequency" string="Frequency"
+                            context="{'group_by': 'frequency'}"/>
+                    <filter name="group_by_status" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_cash_register_schedules" model="ir.actions.act_window">
+        <field name="name">Scheduled Transactions</field>
+        <field name="res_model">cash.register.schedule</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="view_id" ref="view_cash_register_schedule_list"/>
+        <field name="search_view_id" ref="view_cash_register_schedule_search"/>
+        <field name="context">{'search_default_running': 1}</field>
+    </record>
+</odoo>
