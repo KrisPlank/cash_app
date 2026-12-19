@@ -20,9 +20,10 @@ minus expenses. Use **Open Register** to go directly to a register or select
 
 The register's **Transactions** table remains visible. **Search Transactions**
 opens that register's transactions in a separate list with Odoo's standard
-search bar, filters, and Group By controls; the **Transactions** menu opens
-transactions across all registers. **New Transaction** opens a form dialog;
-posting returns to the register. Transactions are posted as
+search bar, filters, and Group By controls. Remove the register filter in the
+search bar to see transactions from all registers; the **Transactions** menu
+also opens transactions across all registers. **New Transaction** opens a form
+dialog; posting returns to the register. Transactions are posted as
 balanced journal entries; Deposit and Withdrawal amounts are movements in the
 bank account. The Description field suggests descriptions from recent posted
 transactions across the same company. Draft descriptions are not added to

@@ -235,11 +235,10 @@ class CashRegister(models.Model):
     def action_open_transactions(self):
         self.ensure_one()
         action = self.env.ref("cash_app.action_cash_register_transactions").read()[0]
-        action["domain"] = [("register_id", "=", self.id)]
         action["context"] = {
             "default_register_id": self.id,
             "cash_transaction_list": True,
-            "cash_transaction_register_id": self.id,
+            "search_default_register_id": self.id,
         }
         return action
 
@@ -375,9 +374,7 @@ class CashRegisterTransaction(models.Model):
 
         values = value if operator in {"in", "not in"} else [value]
         matched_ids = []
-        register_id = self.env.context.get("cash_transaction_register_id")
-        domain = [("register_id", "=", register_id)] if register_id else []
-        for transaction in self.search(domain):
+        for transaction in self.search([]):
             comparisons = [
                 transaction.currency_id.compare_amounts(
                     transaction.balance, amount
@@ -482,9 +479,6 @@ class CashRegisterTransaction(models.Model):
 
     def _action_return_to_transaction_list(self):
         action = self.env.ref("cash_app.action_cash_register_transactions").read()[0]
-        register_id = self.env.context.get("cash_transaction_register_id")
-        if register_id:
-            action["domain"] = [("register_id", "=", register_id)]
         action["target"] = "main"
         return action
 
@@ -611,10 +605,6 @@ class CashRegisterTransaction(models.Model):
         context = {"default_register_id": register_id}
         if self.env.context.get("cash_transaction_list"):
             context["cash_transaction_list"] = True
-            if self.env.context.get("cash_transaction_register_id"):
-                context["cash_transaction_register_id"] = self.env.context[
-                    "cash_transaction_register_id"
-                ]
         return {
             "type": "ir.actions.act_window",
             "name": _("New Transaction"),
