@@ -19,20 +19,22 @@
                     <div class="col-12 col-md-6 col-xl-4">
                         <section class="card o_cash_dashboard_register h-100">
                             <div class="card-body d-flex flex-column">
-                                <div class="o_cash_dashboard_register_heading">
-                                    <h2 t-esc="register.name"/>
-                                    <span class="o_cash_dashboard_register_label">
-                                        Register Balance
-                                    </span>
-                                    <strong class="o_cash_dashboard_balance"
-                                            t-esc="formatMoney(register.currency, register.balance)"/>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-baseline gap-2 mt-2">
-                                    <button type="button" class="btn btn-link p-0"
-                                            t-on-click="() => this.openRegisterDrafts(register.id)">
-                                        <span t-esc="register.pending_validation.count"/> Pending Validation
-                                    </button>
-                                    <span>Net: <strong t-esc="formatMoney(register.currency, register.pending_validation.net)"/></span>
+                                <div class="o_cash_dashboard_card_heading">
+                                    <div class="o_cash_dashboard_register_heading">
+                                        <h2 t-esc="register.name"/>
+                                        <span class="o_cash_dashboard_register_label">
+                                            Register Balance
+                                        </span>
+                                        <strong class="o_cash_dashboard_balance"
+                                                t-esc="formatMoney(register.currency, register.balance)"/>
+                                    </div>
+                                    <div class="o_cash_dashboard_pending">
+                                        <button type="button" class="btn btn-link p-0"
+                                                t-on-click="() => this.openRegisterDrafts(register.id)">
+                                            <span t-esc="register.pending_validation.count"/> Pending Validation:
+                                        </button>
+                                        <strong t-esc="formatMoney(register.currency, register.pending_validation.net)"/>
+                                    </div>
                                 </div>
                                 <div class="o_cash_dashboard_chart_heading">
                                     <span>Income, Expenses &amp; Net</span>
@@ -92,13 +94,15 @@
                 <div class="col-12 col-md-6 col-xl-4" t-if="state.scheduled">
                     <section class="card o_cash_dashboard_scheduled h-100">
                         <div class="card-body">
-                            <h2>Scheduled Transactions</h2>
-                            <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
-                                <button type="button" class="btn btn-link p-0"
-                                        t-on-click="openPendingValidation">
-                                    <span t-esc="state.pendingValidation"/> Pending Validation
-                                </button>
-                                <span>Net: <strong t-esc="formatMoney(state.scheduled.currency, state.pendingValidationNet)"/></span>
+                            <div class="o_cash_dashboard_card_heading mb-2">
+                                <h2>Scheduled Transactions</h2>
+                                <div class="o_cash_dashboard_pending">
+                                    <button type="button" class="btn btn-link p-0"
+                                            t-on-click="openPendingValidation">
+                                        <span t-esc="state.pendingValidation"/> Pending Validation:
+                                    </button>
+                                    <strong t-esc="formatMoney(state.scheduled.currency, state.pendingValidationNet)"/>
+                                </div>
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-sm mb-0">

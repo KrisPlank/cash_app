@@ -46,6 +46,29 @@
     }
 }
 
+.o_cash_dashboard_card_heading {
+    align-items: flex-start;
+    display: flex;
+    gap: 0.5rem;
+
+    > :first-child {
+        flex: 2 1 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o_cash_dashboard_pending {
+    flex: 3 1 0;
+    min-width: 0;
+    text-align: right;
+
+    .btn {
+        text-align: right;
+        white-space: normal;
+    }
+}
+
 .o_cash_dashboard_register_label {
     color: #6c757d;
     display: block;
