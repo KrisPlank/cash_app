@@ -1,4 +1,5 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 
@@ -8,7 +9,7 @@ export class CashAppDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.actionService = useService("action");
-        this.state = useState({ registers: [] });
+        this.state = useState({ registers: [], scheduled: null });
 
         onWillStart(async () => {
             const result = await this.orm.call(
@@ -20,7 +21,19 @@ export class CashAppDashboard extends Component {
                 ...register,
                 chart: this.buildChart(register),
             }));
+            this.state.scheduled = result.scheduled;
         });
+    }
+
+    get scheduleRows() {
+        const totals = this.state.scheduled.totals;
+        return [
+            { key: "completed_month", label: _t("Completed this Month"), ...totals.completed_month },
+            { key: "today", label: _t("Today"), ...totals.today },
+            { key: "week", label: _t("This Week"), ...totals.week },
+            { key: "month", label: _t("This Month"), ...totals.month },
+            { key: "year", label: _t("This Year"), ...totals.year },
+        ];
     }
 
     buildChart(register) {

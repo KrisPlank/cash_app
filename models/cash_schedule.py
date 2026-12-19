@@ -115,6 +115,14 @@ class CashRegisterSchedule(models.Model):
             self._sync_completion()
         return result
 
+    def unlink(self):
+        transactions = self.env["cash.register.transaction"].search([
+            ("schedule_id", "in", self.ids),
+            ("generated_by_schedule", "=", False),
+        ])
+        transactions.write({"generated_by_schedule": True})
+        return super().unlink()
+
     def _sync_completion(self, reactivate=False):
         for schedule in self:
             if schedule.state == "running" and not schedule.next_run_date:
@@ -276,6 +284,7 @@ class CashRegisterSchedule(models.Model):
                 "debit": self.debit,
                 "credit": self.credit,
                 "schedule_id": self.id,
+                "generated_by_schedule": True,
             })
             if date_lines:
                 date_lines._mark_processed()
@@ -418,3 +427,4 @@ class CashRegisterTransaction(models.Model):
         check_company=True,
         copy=False,
     )
+    generated_by_schedule = fields.Boolean(readonly=True, copy=False)

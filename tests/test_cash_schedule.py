@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 from lxml import etree
@@ -72,6 +72,68 @@ class TestCashSchedule(TransactionCase):
         register_field = form.xpath("//field[@name='register_id']")[0]
         domain = safe_eval(register_field.get("domain"))
         self.assertIn(self.register, self.env["cash.register"].search(domain))
+
+    def test_dashboard_scheduled_totals_include_today_generated_and_pending(self):
+        schedule = self.make_schedule(
+            frequency="daily", start_date=date(2024, 1, 1), end_date=date(2024, 1, 6)
+        )
+        schedule._generate_due_transactions(date(2024, 1, 2))
+        transactions = self.env["cash.register.transaction"].search(
+            [("schedule_id", "=", schedule.id)], order="date"
+        )
+        for transaction, created in zip(
+            transactions, (datetime(2024, 1, 3, 3), datetime(2024, 1, 3, 7))
+        ):
+            self.env.cr.execute(
+                "UPDATE cash_register_transaction SET create_date = %s WHERE id = %s",
+                [created, transaction.id],
+            )
+        transactions.invalidate_recordset(["create_date"])
+        self.make_schedule(
+            frequency="weekly", start_date=date(2024, 1, 4),
+            end_date=date(2024, 1, 11), debit=10.0, credit=0.0,
+        )
+        paused = self.make_schedule(frequency="daily", start_date=date(2024, 1, 1))
+        paused.action_pause()
+
+        totals = self.env["cash.app.dashboard"].with_context(
+            tz="America/Chicago"
+        )._get_scheduled_summary(date(2024, 1, 3))["totals"]
+        self.assertEqual(totals["completed_month"], {"count": 2, "debit": 0.0, "credit": 40.0})
+        self.assertEqual(totals["today"], {"count": 2, "debit": 0.0, "credit": 40.0})
+        self.assertEqual(totals["week"], {"count": 5, "debit": 10.0, "credit": 80.0})
+        self.assertEqual(totals["month"], {"count": 6, "debit": 20.0, "credit": 80.0})
+        self.assertEqual(totals["year"], totals["month"])
+
+    def test_dashboard_week_can_extend_into_next_year(self):
+        self.make_schedule(
+            frequency="daily", start_date=date(2024, 12, 31),
+            end_date=date(2025, 1, 3),
+        )
+        totals = self.env["cash.app.dashboard"]._get_scheduled_summary(
+            date(2024, 12, 31)
+        )["totals"]
+        self.assertEqual(totals["today"]["count"], 1)
+        self.assertEqual(totals["week"]["count"], 4)
+        self.assertEqual(totals["month"]["count"], 1)
+        self.assertEqual(totals["year"]["count"], 1)
+
+    def test_dashboard_keeps_generated_transactions_after_schedule_deletion(self):
+        dashboard = self.env["cash.app.dashboard"].with_context(tz="UTC")
+        today = fields.Date.context_today(dashboard)
+        schedule = self.make_schedule(frequency="daily", start_date=today)
+        schedule._generate_due_transactions(today)
+        transaction = self.env["cash.register.transaction"].search([
+            ("schedule_id", "=", schedule.id),
+        ])
+        self.assertTrue(transaction.generated_by_schedule)
+        transaction.write({"generated_by_schedule": False})
+        schedule.unlink()
+        self.assertFalse(transaction.schedule_id)
+        self.assertTrue(transaction.generated_by_schedule)
+        totals = dashboard._get_scheduled_summary(today)["totals"]
+        self.assertGreaterEqual(totals["completed_month"]["count"], 1)
+        self.assertGreaterEqual(totals["today"]["count"], 1)
 
     def test_calendar_frequencies_keep_original_day(self):
         cases = [

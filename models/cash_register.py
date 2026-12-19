@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -67,7 +67,72 @@ class CashAppDashboard(models.Model):
                     ],
                 }
                 for register in registers
-            ]
+            ],
+            "scheduled": self._get_scheduled_summary(today),
+        }
+
+    @api.model
+    def _get_scheduled_summary(self, today):
+        currency = self.env.company.currency_id
+        week_start = today - timedelta(days=today.weekday())
+        month_start = today.replace(day=1)
+        year_start = today.replace(month=1, day=1)
+        week_end = week_start + timedelta(days=6)
+        month_end = (month_start + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        year_end = today.replace(month=12, day=31)
+        periods = {
+            "today": (today, today),
+            "week": (week_start, week_end),
+            "month": (month_start, month_end),
+            "year": (year_start, year_end),
+        }
+        totals = {
+            key: {"count": 0, "debit": 0.0, "credit": 0.0}
+            for key in ("completed_month", *periods)
+        }
+
+        def add(key, record, count=1):
+            totals[key]["count"] += count
+            for field in ("debit", "credit"):
+                totals[key][field] += count * record.currency_id._convert(
+                    record[field], currency, record.company_id, today, round=False
+                )
+
+        schedules = self.env["cash.register.schedule"].search([
+            ("state", "=", "running"),
+            ("next_run_date", "<=", max(end for _, end in periods.values())),
+        ])
+        start = min(start for start, _ in periods.values())
+        end = max(end for _, end in periods.values())
+        for schedule in schedules:
+            dates = schedule._calendar_occurrence_dates(start, end)
+            for key, (period_start, period_end) in periods.items():
+                count = sum(period_start <= day <= period_end for day in dates)
+                if count:
+                    add(key, schedule, count)
+
+        # Search a UTC window wide enough to cover any local time zone.
+        generated = self.env["cash.register.transaction"].search([
+            "|", ("generated_by_schedule", "=", True), ("schedule_id", "!=", False),
+            ("create_date", ">=", datetime.combine(month_start, time.min) - timedelta(days=1)),
+            ("create_date", "<", datetime.combine(today + timedelta(days=2), time.min)),
+        ])
+        for transaction in generated:
+            generated_date = fields.Datetime.context_timestamp(
+                self, transaction.create_date
+            ).date()
+            if month_start <= generated_date <= today:
+                add("completed_month", transaction)
+                if generated_date == today:
+                    add("today", transaction)
+
+        return {
+            "currency": {
+                "symbol": currency.symbol or "",
+                "position": currency.position,
+                "decimal_places": currency.decimal_places,
+            },
+            "totals": totals,
         }
 
     def action_open_journals(self):

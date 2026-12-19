@@ -82,6 +82,37 @@
                         </section>
                     </div>
                 </t>
+                <div class="col-12 col-md-6 col-xl-4" t-if="state.scheduled">
+                    <section class="card o_cash_dashboard_scheduled h-100">
+                        <div class="card-body">
+                            <h2>Scheduled Transactions</h2>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Period</th>
+                                            <th scope="col" class="text-end">Count</th>
+                                            <th scope="col" class="text-end">Deposits</th>
+                                            <th scope="col" class="text-end">Withdrawals</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="scheduleRows" t-as="row" t-key="row.key">
+                                            <tr>
+                                                <th scope="row" t-esc="row.label"/>
+                                                <td class="text-end" t-esc="row.count"/>
+                                                <td class="text-end"
+                                                    t-esc="formatMoney(state.scheduled.currency, row.debit)"/>
+                                                <td class="text-end"
+                                                    t-esc="formatMoney(state.scheduled.currency, row.credit)"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
                 <div class="col-12 col-md-6 col-xl-4">
                     <section class="card o_cash_dashboard_create h-100">
                         <div class="card-body d-flex flex-column">

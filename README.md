@@ -55,6 +55,18 @@ that a transaction will be generated. Completed schedules have no future
 occurrences unless their end date has been extended. Calendar entries cannot
 be dragged and viewing them does not create transactions.
 
+The dashboard's **Scheduled Transactions** card shows counts and separate
+deposit and withdrawal totals for the current calendar week (Monday-Sunday),
+month, and year. These rows include ungenerated occurrences of running
+schedules, including overdue occurrences within each period. **Today** also
+includes drafts generated today, and **Completed this Month** counts drafts
+generated during the current month. Generation dates use the viewer's time
+zone. Totals are converted to the current company's currency using today's
+exchange rates for the transaction's company. Generated transactions continue
+to count after their schedule is deleted, provided they are not themselves
+deleted. Transactions whose schedules were deleted before this feature was
+installed cannot be identified as scheduled transactions.
+
 Odoo checks schedules hourly using the creating user's time zone as it was
 when the schedule was created (UTC if none is set). Missed dates are caught up
 in batches of up to 30 occurrences per schedule per run. Generated transactions
