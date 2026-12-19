@@ -17,6 +17,9 @@ with its balance and a six-week income/expense chart. Each chart shows posted
 transactions by Monday-starting week, with net cash flow calculated as income
 minus expenses. Use **Open Register** to go directly to a register or select
 **Dashboard** from the Cash menu to return to the dashboard at any time.
+Each register card's **Pending Validation** link counts all of that register's
+draft transactions and opens them with removable register and Draft filters.
+Its net amount is deposits minus withdrawals, in the register's currency.
 
 The register's **Transactions** table remains visible. **Search Transactions**
 opens that register's transactions in a separate list with Odoo's standard
@@ -57,7 +60,12 @@ be dragged and viewing them does not create transactions.
 
 The dashboard's **Scheduled Transactions** card shows counts and separate
 deposit and withdrawal totals for the current calendar week (Monday-Sunday),
-month, and year. These rows include ungenerated occurrences of running
+month, and year. **Pending Validation** counts accessible draft transactions
+created by schedules; select it to open the Transactions list with removable
+Draft and Scheduled filters. Scheduled transactions are marked in that list.
+Its pending net is deposits minus withdrawals, converted to the current
+company's currency at today's rates.
+These rows include ungenerated occurrences of running
 schedules, including overdue occurrences within each period. **Today** also
 includes drafts generated today, and **Completed this Month** counts drafts
 generated during the current month. Generation dates use the viewer's time

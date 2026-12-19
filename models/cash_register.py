@@ -49,12 +49,37 @@ class CashAppDashboard(models.Model):
                 week["income"] += transaction.debit
                 week["expense"] += transaction.credit
 
+        draft_totals = {register.id: {"count": 0, "net": 0.0} for register in registers}
+        scheduled_drafts = {"count": 0, "net": 0.0}
+        for transaction in self.env["cash.register.transaction"].search([
+            ("state", "=", "draft"),
+        ]):
+            net = transaction.debit - transaction.credit
+            register_total = draft_totals.get(transaction.register_id.id)
+            if register_total is not None:
+                register_total["count"] += 1
+                register_total["net"] += net
+            if transaction.is_scheduled:
+                scheduled_drafts["count"] += 1
+                scheduled_drafts["net"] += transaction.currency_id._convert(
+                    net, self.env.company.currency_id, transaction.company_id, today,
+                    round=False,
+                )
+
+        for register in registers:
+            total = draft_totals[register.id]
+            total["net"] = register.currency_id.round(total["net"])
+        scheduled_drafts["net"] = self.env.company.currency_id.round(
+            scheduled_drafts["net"]
+        )
+
         return {
             "registers": [
                 {
                     "id": register.id,
                     "name": register.display_name,
                     "balance": register.balance,
+                    "pending_validation": draft_totals[register.id],
                     "currency": {
                         "symbol": register.currency_id.symbol or "",
                         "position": register.currency_id.position,
@@ -71,6 +96,8 @@ class CashAppDashboard(models.Model):
                 for register in registers
             ],
             "scheduled": self._get_scheduled_summary(today),
+            "pending_validation": scheduled_drafts["count"],
+            "pending_validation_net": scheduled_drafts["net"],
         }
 
     @api.model
@@ -133,7 +160,7 @@ class CashAppDashboard(models.Model):
 
         # Search a UTC window wide enough to cover any local time zone.
         generated = self.env["cash.register.transaction"].search([
-            "|", ("generated_by_schedule", "=", True), ("schedule_id", "!=", False),
+            ("is_scheduled", "=", True),
             ("create_date", ">=", datetime.combine(month_start, time.min) - timedelta(days=1)),
             ("create_date", "<", datetime.combine(today + timedelta(days=2), time.min)),
         ])

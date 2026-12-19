@@ -9,7 +9,12 @@ export class CashAppDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.actionService = useService("action");
-        this.state = useState({ registers: [], scheduled: null });
+        this.state = useState({
+            registers: [],
+            scheduled: null,
+            pendingValidation: 0,
+            pendingValidationNet: 0,
+        });
 
         onWillStart(async () => {
             const result = await this.orm.call(
@@ -21,6 +26,8 @@ export class CashAppDashboard extends Component {
                 ...register,
                 chart: this.buildChart(register),
             }));
+            this.state.pendingValidation = result.pending_validation;
+            this.state.pendingValidationNet = result.pending_validation_net;
             const scheduled = result.scheduled;
             this.state.scheduled = {
                 ...scheduled,
@@ -161,6 +168,22 @@ export class CashAppDashboard extends Component {
 
     createRegister() {
         return this.actionService.doAction("cash_app.action_cash_register_journals");
+    }
+
+    openPendingValidation() {
+        return this.actionService.doAction("cash_app.action_cash_register_transactions", {
+            additionalContext: { search_default_draft: 1, search_default_scheduled: 1 },
+        });
+    }
+
+    openRegisterDrafts(registerId) {
+        return this.actionService.doAction("cash_app.action_cash_register_transactions", {
+            additionalContext: {
+                default_register_id: registerId,
+                search_default_register_id: registerId,
+                search_default_draft: 1,
+            },
+        });
     }
 
     async openRegister(registerId) {

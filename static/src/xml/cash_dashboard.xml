@@ -27,6 +27,13 @@
                                     <strong class="o_cash_dashboard_balance"
                                             t-esc="formatMoney(register.currency, register.balance)"/>
                                 </div>
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 mt-2">
+                                    <button type="button" class="btn btn-link p-0"
+                                            t-on-click="() => this.openRegisterDrafts(register.id)">
+                                        <span t-esc="register.pending_validation.count"/> Pending Validation
+                                    </button>
+                                    <span>Net: <strong t-esc="formatMoney(register.currency, register.pending_validation.net)"/></span>
+                                </div>
                                 <div class="o_cash_dashboard_chart_heading">
                                     <span>Income, Expenses &amp; Net</span>
                                     <small>Last six weeks</small>
@@ -86,6 +93,13 @@
                     <section class="card o_cash_dashboard_scheduled h-100">
                         <div class="card-body">
                             <h2>Scheduled Transactions</h2>
+                            <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
+                                <button type="button" class="btn btn-link p-0"
+                                        t-on-click="openPendingValidation">
+                                    <span t-esc="state.pendingValidation"/> Pending Validation
+                                </button>
+                                <span>Net: <strong t-esc="formatMoney(state.scheduled.currency, state.pendingValidationNet)"/></span>
+                            </div>
                             <div class="table-responsive">
                                 <table class="table table-sm mb-0">
                                     <thead>

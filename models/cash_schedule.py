@@ -428,3 +428,13 @@ class CashRegisterTransaction(models.Model):
         copy=False,
     )
     generated_by_schedule = fields.Boolean(readonly=True, copy=False)
+    is_scheduled = fields.Boolean(
+        string="Scheduled", compute="_compute_is_scheduled", store=True, copy=False
+    )
+
+    @api.depends("schedule_id", "generated_by_schedule")
+    def _compute_is_scheduled(self):
+        for transaction in self:
+            transaction.is_scheduled = bool(
+                transaction.generated_by_schedule or transaction.schedule_id
+            )

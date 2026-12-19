@@ -91,6 +91,7 @@
                 <field name="date"/>
                 <field name="description"/>
                 <field name="register_id"/>
+                <field name="is_scheduled" readonly="1"/>
                 <field name="account_id"/>
                 <field name="debit" string="Deposit"/>
                 <field name="credit" string="Withdrawal"/>
@@ -127,6 +128,9 @@
                         domain="[('is_reconciled', '=', True)]"/>
                 <filter name="not_reconciled" string="Not Reconciled"
                         domain="[('is_reconciled', '=', False)]"/>
+                <separator/>
+                <filter name="scheduled" string="Scheduled"
+                        domain="[('is_scheduled', '=', True)]"/>
                 <group>
                     <filter name="group_by_date" string="Date (Month)"
                             context="{'group_by': 'date:month'}"/>
